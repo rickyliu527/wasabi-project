@@ -1,0 +1,55 @@
+# opt02 — WasmBox P6 (engine/module cache) and P7 (threaded-cgroup pool), group F only.
+# Throughput cases reuse the Exp03 protocol/budget; latency and quota cases are sequential microbenchmarks.
+seed: 902
+repetitions: 3
+sample_interval_s: 1.0
+groups_under_test: [N, W, S, F]
+n_apps: 10
+workloads:
+  cpu:   {classes: [cpu_mid]}                         # CPU-only
+  mixed: {classes: [light, cpu_mid, mem_mid]}         # light / CPU / memory, app i -> classes[i % 3]
+extra_classes:   # experiment-local classes (headers in MiB / millicores)
+  cpu_mid: {input: prime-mid, memory_request: 64, cpu_quota: 1000}
+  mem_mid: {input: mem-64, memory_request: 128, cpu_quota: 500}
+offered_rps: [10, 50, 100, 200, 500]
+extra_rps_if_not_saturated: [800, 1200]   # appended only if pilot shows no saturation at 500
+warmup_s: 30
+measure_s: 120
+cooldown_s: 20
+request_timeout_s: 30
+slo: {p99_ms: 500, success_rate: 0.99}
+# Fixed aggregate budget INCLUDING queue-proxy: 4 cores / 4 GiB of LIMITS.
+budget: {cpu_m: 4000, mem_mi: 4096}
+qp: {cpu_request: 50m, cpu_limit: 100m, mem_request: 32Mi, mem_limit: 64Mi}
+groups:
+  default: &base
+    scaling: {min_scale: 1, max_scale: 1, initial_scale: 1, metric: concurrency, window: "60s"}
+    annotations: &qp
+      queue.sidecar.serving.knative.dev/cpu-resource-request: "50m"
+      queue.sidecar.serving.knative.dev/cpu-resource-limit: "100m"
+      queue.sidecar.serving.knative.dev/memory-resource-request: "32Mi"
+      queue.sidecar.serving.knative.dev/memory-resource-limit: "64Mi"
+  N: *base
+  W: *base
+  S: *base
+  F:
+    scaling: {min_scale: 1, max_scale: 1, initial_scale: 1, metric: memory, window: "60s"}
+    annotations: *qp
+    # memory admission capacity = user memory limit (no overbooking here); queue = 4x
+    superpod: {concurrent_resource_request: 4032, queue_depth_resource_units: 16128, resource_utilization_threshold: 10000}
+
+opt:
+  variants:
+    base:       {}
+    cache:      {module_cache: true}
+    pool:       {cgroup_pool: true}
+    cache_pool: {module_cache: true, cgroup_pool: true}
+    # host-level: cgroup2 remounted with favordynmods (cheaper thread migration); the batch toggles the mount
+    # between passes and every run verifies /proc/mounts (mismatch -> invalid).
+    base_fdm:       {host_favordynmods: true}
+    cache_pool_fdm: {module_cache: true, cgroup_pool: true, host_favordynmods: true}
+  latency: {workloads: [hello-0, prime-low], n: 200, warmup_n: 20, spacing_ms: 100,
+            memory_request: 64, cpu_quota: 1000}
+  quota: {input: prime-high, quotas_mc: [250, 500, 1000], repeats: 5, spacing_ms: 4000,
+          variants: [base, pool, cache_pool, cache_pool_fdm], pod_cpu_m: 2000}
+  throughput: [[cpu, 100], [mixed, 100], [mixed, 200]]

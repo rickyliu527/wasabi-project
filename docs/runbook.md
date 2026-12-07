@@ -161,3 +161,17 @@ make analyze && make report
     Pod CPU 在 3.9 核與 0 之間交替，中位數 CPU 使用率因此為 0。(b) cgroup `oom_kill` 計數在 container 重啟後歸零，
     `oom_kills` 欄位低估（Exp06 synchronized r≥2 顯示 0，但每個 run 都有 user-container OOMKilled、5 次 restart）；
     報告以 Pod 狀態為準。Pod 快照只含結束時仍存在的 Pod，多 Pod 組為下限。
+18. **優化批次 opt01–opt04（2026-12-07，`scripts/oci/opt_batch.sh`）**。276 run 全部有效，第二輪全部 resume 跳過。
+    流程：fork（含 F3）→ opt01 → opt03 → opt02（非 fdm）→ `scripts/cgroup_favordynmods.sh on` → opt02 fdm 變體 → off
+    → `make knative-stock` + smoke → opt04 → `make analyze-opt` → `diag_runs`。trap 保證離開時關閉 favordynmods。
+    (a) VM 重開後核心自動更新 7.0.0-1013 → 1017；opt 實驗的基準組都在同批重跑，不與正式結果直接比較。
+    (b) `mount -o remount` 無法移除 `favordynmods`（util-linux 會合併既有選項），改用 `scripts/cgroup2_remount.py` 直接呼叫 `mount(2)`。
+    (c) 試跑時單次量測的「favordynmods 讓 P50 6.7 → 2.6 ms」在正式批次（交錯、各 3 次）無法重現；報告第 6.4 節已更正。
+    (d) opt01 的 `micro_hol__F-abl__firstfit` 是開發時的試跑，analyze 會讀到但報告不使用。
+19. **opt05 核心／映像檢查（2026-12-07）**。opt02 的 base 每請求 cgroup 成本（P99 約 0.4 ms）遠低於正式 Exp07（約 11 ms），
+    而核心與映像在兩者之間都換過。opt05 在目前核心上用正式映像與 opt 映像重跑 Exp07 II/III（A = 0%）各 3 次來區分原因。
+    第一次啟動失敗：job 中 `n=$(… | grep -c …)` 在計數為 0 時回傳 1，`set -e` 讓 job 在第一個 run 前就結束（rc=1、log 為空）；
+    改為直接執行 smoke 後重新啟動。
+    結果：核心與映像都不是原因（新核心上兩種映像都重現正式 Exp07）；差異來自負載型態（並行搬移執行緒的鎖競爭）。
+    之後加跑 III＋P6/P7、III＋P6/P7＋favordynmods、III＋favordynmods（各 3 次，job opt05b/c/d），共 21 run 全部有效；
+    favordynmods 由 job 開啟、trap 關閉，每個 run 檢查掛載狀態。分析：`scripts/analyze_opt05.py`。

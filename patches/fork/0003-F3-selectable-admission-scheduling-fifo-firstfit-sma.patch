@@ -1,0 +1,728 @@
+From 68eaa3d3ca6a2d859a1bdf91c9f0660979fc2226 Mon Sep 17 00:00:00 2001
+From: wasabi-repro <repro@localhost>
+Date: Mon, 7 Dec 2026 12:16:01 +0800
+Subject: [PATCH] F3: selectable admission scheduling (fifo/firstfit/smallest)
+ + CPU-gate recheck + /sp-policy API
+
+---
+ pkg/queue/sharedmain/handlers.go |  49 ++++-
+ pkg/queue/sp_admission.go        | 302 +++++++++++++++++++++++++++++++
+ pkg/queue/sp_admission_test.go   | 276 ++++++++++++++++++++++++++++
+ pkg/queue/sp_breaker.go          |  14 ++
+ 4 files changed, 639 insertions(+), 2 deletions(-)
+ create mode 100644 pkg/queue/sp_admission.go
+ create mode 100644 pkg/queue/sp_admission_test.go
+
+diff --git a/pkg/queue/sharedmain/handlers.go b/pkg/queue/sharedmain/handlers.go
+index db49bdd43b..86ac304e1f 100644
+--- a/pkg/queue/sharedmain/handlers.go
++++ b/pkg/queue/sharedmain/handlers.go
+@@ -146,6 +146,10 @@ func adminHandler(ctx context.Context, logger *zap.SugaredLogger, drainer *pkgha
+ 	mux.HandleFunc("/sp-capacity", func(w http.ResponseWriter, r *http.Request) {
+ 		spCapacityHandler(activeResourceBreaker, logger, w, r)
+ 	})
++	// [wasabi-repro F3] runtime admission scheduling policy (legacy|fifo|firstfit|smallest).
++	mux.HandleFunc("/sp-policy", func(w http.ResponseWriter, r *http.Request) {
++		spPolicyHandler(activeResourceBreaker, logger, w, r)
++	})
+ 
+ 	return mux
+ }
+@@ -170,8 +174,49 @@ func spCapacityHandler(b *queue.ResourceBreaker, logger *zap.SugaredLogger, w ht
+ 		return
+ 	}
+ 	w.Header().Set("Content-Type", "application/json")
+-	fmt.Fprintf(w, `{"capacity_units":%d,"running_units":%d,"inflight_units":%d,"queue_depth_units":%d,"unix_ms":%d}`,
+-		b.Capacity(), b.Running(), b.InFlight(), b.QueueDepthUnits(), time.Now().UnixMilli())
++	pol, waiting, admitted, bypassed, maxBypassMs := b.AdmissionStats() // [wasabi-repro F3]
++	fmt.Fprintf(w, `{"capacity_units":%d,"running_units":%d,"inflight_units":%d,"queue_depth_units":%d,"unix_ms":%d,`+
++		`"policy":%q,"waiting":%d,"admitted_total":%d,"bypass_total":%d,"max_bypass_ms":%d}`,
++		b.Capacity(), b.Running(), b.InFlight(), b.QueueDepthUnits(), time.Now().UnixMilli(),
++		pol, waiting, admitted, bypassed, maxBypassMs)
++}
++
++// [wasabi-repro F3] GET: current policy; PUT/POST ?name=<policy>[&max_bypass_ms=N]: switch (only when idle).
++func spPolicyHandler(b *queue.ResourceBreaker, logger *zap.SugaredLogger, w http.ResponseWriter, r *http.Request) {
++	if b == nil {
++		http.Error(w, "superpod resource breaker not enabled", http.StatusNotFound)
++		return
++	}
++	switch r.Method {
++	case http.MethodGet:
++	case http.MethodPut, http.MethodPost:
++		p, err := queue.ParseAdmissionPolicy(r.URL.Query().Get("name"))
++		if err != nil {
++			http.Error(w, err.Error(), http.StatusBadRequest)
++			return
++		}
++		var mb time.Duration
++		if v := r.URL.Query().Get("max_bypass_ms"); v != "" {
++			ms, err := strconv.ParseInt(v, 10, 64)
++			if err != nil || ms < 1 {
++				http.Error(w, "max_bypass_ms must be a positive integer", http.StatusBadRequest)
++				return
++			}
++			mb = time.Duration(ms) * time.Millisecond
++		}
++		if err := b.SetAdmissionPolicy(p, mb); err != nil {
++			http.Error(w, err.Error(), http.StatusConflict)
++			return
++		}
++		logger.Infow("sp-policy updated", "policy", p.String(), "max_bypass", mb)
++	default:
++		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
++		return
++	}
++	pol, waiting, admitted, bypassed, maxBypassMs := b.AdmissionStats()
++	w.Header().Set("Content-Type", "application/json")
++	fmt.Fprintf(w, `{"policy":%q,"waiting":%d,"admitted_total":%d,"bypass_total":%d,"max_bypass_ms":%d}`,
++		pol, waiting, admitted, bypassed, maxBypassMs)
+ }
+ 
+ func withFullDuplex(h http.Handler, enableFullDuplex bool, logger *zap.SugaredLogger) http.Handler {
+diff --git a/pkg/queue/sp_admission.go b/pkg/queue/sp_admission.go
+new file mode 100644
+index 0000000000..8986462161
+--- /dev/null
++++ b/pkg/queue/sp_admission.go
+@@ -0,0 +1,302 @@
++/*
++Licensed under the Apache License, Version 2.0
++[wasabi-repro F3] alternative admission scheduling for the superpod ResourceBreaker.
++
++The upstream semaphore ("legacy") parks waiters on a 1-slot notification channel:
++a release wakes one waiter, which re-checks and re-parks if it does not fit. Wake-up
++order is the channel's receiver order (FIFO), a token taken by a waiter that cannot
++fit is not passed on (K11), and waiters blocked only by the CPU gate are re-checked
++only when some request finishes.
++
++F3 adds an explicit waiter list under a mutex with three selectable policies:
++
++  fifo      strict arrival order; the head blocks everyone behind it (no bypass)
++  firstfit  scan in arrival order and admit every waiter that fits (backfilling);
++            once the head has waited longer than maxBypass, nobody may pass it
++  smallest  admit the smallest waiting requests first (ties: arrival order), with
++            the same aging guard for the oldest waiter
++
++Common rules for all F3 policies:
++  * a waiter larger than the current capacity is skipped (it can never fit until
++    capacity is raised) instead of blocking the queue (fixes K11);
++  * while the CPU gate is closed and waiters exist, the gate is re-evaluated every
++    gateRecheck (the upstream code only re-checks on release/capacity change).
++
++"legacy" (default) leaves the upstream code path untouched. The policy can be
++changed at run time through the queue-proxy admin API only while nothing is in flight.
++*/
++
++package queue
++
++import (
++	"errors"
++	"sort"
++	"sync"
++	"time"
++
++	"knative.dev/serving/pkg/queue/spmetricserver"
++)
++
++// AdmissionPolicy selects how waiting requests are admitted.
++type AdmissionPolicy int32
++
++const (
++	PolicyLegacy AdmissionPolicy = iota
++	PolicyFIFO
++	PolicyFirstFit
++	PolicySmallest
++)
++
++var policyNames = map[AdmissionPolicy]string{
++	PolicyLegacy: "legacy", PolicyFIFO: "fifo", PolicyFirstFit: "firstfit", PolicySmallest: "smallest",
++}
++
++// ParseAdmissionPolicy maps a name to a policy.
++func ParseAdmissionPolicy(s string) (AdmissionPolicy, error) {
++	for p, n := range policyNames {
++		if n == s {
++			return p, nil
++		}
++	}
++	return PolicyLegacy, errors.New("unknown admission policy " + s)
++}
++
++func (p AdmissionPolicy) String() string { return policyNames[p] }
++
++// ErrBusy is returned when the policy is changed while requests are in flight.
++var ErrBusy = errors.New("admission policy can only be changed while no request is in flight")
++
++const (
++	defaultMaxBypass   = 2 * time.Second
++	defaultGateRecheck = 5 * time.Millisecond
++)
++
++type waiter struct {
++	units    uint64
++	seq      uint64
++	enq      time.Time
++	ready    chan struct{}
++	admitted bool
++}
++
++type admissionQueue struct {
++	mu          sync.Mutex
++	waiters     []*waiter // arrival order
++	seq         uint64
++	maxBypass   time.Duration
++	gateRecheck time.Duration
++	timerArmed  bool
++	// counters for the admin API
++	admittedTotal uint64
++	bypassTotal   uint64 // admissions that passed an older waiter
++}
++
++func (s *resourceSemaphore) policyOf() AdmissionPolicy { return AdmissionPolicy(s.policy.Load()) }
++
++func (s *resourceSemaphore) gateOpen() bool {
++	if s.metricValue == nil {
++		return true
++	}
++	m, ok := s.metricValue.Load().(spmetricserver.SuperPodMetrics)
++	return !ok || m.CpuUtilization <= s.resourceUtilizationThreshold
++}
++
++// tryAddLocked atomically adds units if they fit the current capacity.
++func (s *resourceSemaphore) tryAddLocked(units uint64) bool {
++	for {
++		old := s.state.Load()
++		capacity, in := unpack(old)
++		if in+units > capacity {
++			return false
++		}
++		if s.state.CAS(old, pack(capacity, in+units)) {
++			return true
++		}
++	}
++}
++
++func (s *resourceSemaphore) admitLocked(w *waiter, bypass bool) bool {
++	if !s.tryAddLocked(w.units) {
++		return false
++	}
++	w.admitted = true
++	close(w.ready)
++	s.aq.admittedTotal++
++	if bypass {
++		s.aq.bypassTotal++
++	}
++	return true
++}
++
++func (s *resourceSemaphore) removeLocked(i int) {
++	copy(s.aq.waiters[i:], s.aq.waiters[i+1:])
++	s.aq.waiters[len(s.aq.waiters)-1] = nil
++	s.aq.waiters = s.aq.waiters[:len(s.aq.waiters)-1]
++}
++
++// dispatchLocked admits waiters according to the policy. Caller holds s.aq.mu.
++func (s *resourceSemaphore) dispatchLocked() {
++	if len(s.aq.waiters) == 0 {
++		return
++	}
++	if !s.gateOpen() {
++		s.armGateTimerLocked()
++		return
++	}
++	capacity, _ := unpack(s.state.Load())
++	now := time.Now()
++	switch s.policyOf() {
++	case PolicyFIFO:
++		for i := 0; i < len(s.aq.waiters); {
++			w := s.aq.waiters[i]
++			if w.units > capacity { // can never fit: skip, do not block (K11)
++				i++
++				continue
++			}
++			if !s.admitLocked(w, i > 0) {
++				return // strict order: the first fitting-capable waiter blocks the rest
++			}
++			s.removeLocked(i)
++		}
++	case PolicyFirstFit:
++		for i := 0; i < len(s.aq.waiters); {
++			w := s.aq.waiters[i]
++			if w.units > capacity {
++				i++
++				continue
++			}
++			if s.admitLocked(w, i > 0) {
++				s.removeLocked(i)
++				continue
++			}
++			if now.Sub(w.enq) > s.aq.maxBypass {
++				return // aged waiter: reserve, nobody behind may pass
++			}
++			i++
++		}
++	case PolicySmallest:
++		// aging guard: an over-aged oldest (capable) waiter is served first and blocks the rest
++		for i, w := range s.aq.waiters {
++			if w.units > capacity {
++				continue
++			}
++			if now.Sub(w.enq) > s.aq.maxBypass {
++				if s.admitLocked(w, i > 0) {
++					s.removeLocked(i)
++					s.dispatchLocked()
++				}
++				return
++			}
++			break
++		}
++		order := make([]int, len(s.aq.waiters))
++		for i := range order {
++			order[i] = i
++		}
++		sort.SliceStable(order, func(a, b int) bool {
++			return s.aq.waiters[order[a]].units < s.aq.waiters[order[b]].units
++		})
++		admitted := make([]bool, len(s.aq.waiters))
++		for _, i := range order {
++			w := s.aq.waiters[i]
++			if w.units > capacity {
++				continue
++			}
++			if !s.admitLocked(w, i > 0) {
++				break // the smallest remaining does not fit → nothing larger fits either
++			}
++			admitted[i] = true
++		}
++		kept := s.aq.waiters[:0]
++		for i, w := range s.aq.waiters {
++			if !admitted[i] {
++				kept = append(kept, w)
++			}
++		}
++		for i := len(kept); i < len(s.aq.waiters); i++ {
++			s.aq.waiters[i] = nil
++		}
++		s.aq.waiters = kept
++	}
++}
++
++func (s *resourceSemaphore) armGateTimerLocked() {
++	if s.aq.timerArmed {
++		return
++	}
++	s.aq.timerArmed = true
++	time.AfterFunc(s.aq.gateRecheck, func() {
++		s.aq.mu.Lock()
++		s.aq.timerArmed = false
++		s.dispatchLocked()
++		s.aq.mu.Unlock()
++	})
++}
++
++// acquireF3 is acquire() for the F3 policies.
++func (s *resourceSemaphore) acquireF3(ctx contextLike, units uint64) error {
++	s.aq.mu.Lock()
++	if len(s.aq.waiters) == 0 && s.gateOpen() && s.tryAddLocked(units) {
++		s.aq.admittedTotal++
++		s.aq.mu.Unlock()
++		return nil
++	}
++	s.aq.seq++
++	w := &waiter{units: units, seq: s.aq.seq, enq: time.Now(), ready: make(chan struct{})}
++	s.aq.waiters = append(s.aq.waiters, w)
++	s.dispatchLocked()
++	s.aq.mu.Unlock()
++
++	select {
++	case <-w.ready:
++		return nil
++	case <-ctx.Done():
++		s.aq.mu.Lock()
++		defer s.aq.mu.Unlock()
++		if w.admitted { // admitted concurrently with cancellation: proceed, caller releases
++			return nil
++		}
++		for i, x := range s.aq.waiters {
++			if x == w {
++				s.removeLocked(i)
++				break
++			}
++		}
++		s.dispatchLocked() // a removed head may unblock others
++		return ctx.Err()
++	}
++}
++
++func (s *resourceSemaphore) notifyF3() {
++	s.aq.mu.Lock()
++	s.dispatchLocked()
++	s.aq.mu.Unlock()
++}
++
++// contextLike is the subset of context.Context used here (keeps the import local).
++type contextLike interface {
++	Done() <-chan struct{}
++	Err() error
++}
++
++// SetAdmissionPolicy switches the policy; only allowed while nothing is in flight.
++func (b *ResourceBreaker) SetAdmissionPolicy(p AdmissionPolicy, maxBypass time.Duration) error {
++	b.sem.aq.mu.Lock()
++	defer b.sem.aq.mu.Unlock()
++	if b.inFlight.Load() != 0 || len(b.sem.aq.waiters) != 0 {
++		return ErrBusy
++	}
++	if maxBypass > 0 {
++		b.sem.aq.maxBypass = maxBypass
++	}
++	b.sem.policy.Store(int32(p))
++	return nil
++}
++
++// AdmissionStats reports the policy and scheduler counters.
++func (b *ResourceBreaker) AdmissionStats() (policy string, waiting int, admitted, bypassed uint64, maxBypassMs int64) {
++	b.sem.aq.mu.Lock()
++	defer b.sem.aq.mu.Unlock()
++	return b.sem.policyOf().String(), len(b.sem.aq.waiters), b.sem.aq.admittedTotal, b.sem.aq.bypassTotal,
++		b.sem.aq.maxBypass.Milliseconds()
++}
+diff --git a/pkg/queue/sp_admission_test.go b/pkg/queue/sp_admission_test.go
+new file mode 100644
+index 0000000000..239e051d41
+--- /dev/null
++++ b/pkg/queue/sp_admission_test.go
+@@ -0,0 +1,276 @@
++/*
++Licensed under the Apache License, Version 2.0
++[wasabi-repro F3] tests for the alternative admission policies.
++*/
++
++package queue
++
++import (
++	"context"
++	"sync"
++	"testing"
++	"time"
++
++	"go.uber.org/atomic"
++
++	"knative.dev/serving/pkg/queue/spmetricserver"
++)
++
++var f3Policies = []AdmissionPolicy{PolicyFIFO, PolicyFirstFit, PolicySmallest}
++
++func newPolicyBreaker(t *testing.T, p AdmissionPolicy, capacity, depth int, maxBypass time.Duration) *ResourceBreaker {
++	t.Helper()
++	b := newTestResourceBreaker(capacity, depth)
++	if err := b.SetAdmissionPolicy(p, maxBypass); err != nil {
++		t.Fatal(err)
++	}
++	return b
++}
++
++// hold admits `units` and keeps them running until the returned func is called.
++func hold(t *testing.T, b *ResourceBreaker, units uint64) func() {
++	t.Helper()
++	admitted, release := make(chan struct{}), make(chan struct{})
++	go b.Maybe(context.Background(), units, func() { close(admitted); <-release })
++	select {
++	case <-admitted:
++	case <-time.After(time.Second):
++		t.Fatalf("hold(%d) not admitted", units)
++	}
++	return func() { close(release) }
++}
++
++// start launches a waiter and returns a channel closed when it is admitted.
++func start(b *ResourceBreaker, ctx context.Context, units uint64, done chan struct{}) chan struct{} {
++	adm := make(chan struct{})
++	go b.Maybe(ctx, units, func() {
++		close(adm)
++		if done != nil {
++			<-done
++		}
++	})
++	return adm
++}
++
++func admittedWithin(ch chan struct{}, d time.Duration) bool {
++	select {
++	case <-ch:
++		return true
++	case <-time.After(d):
++		return false
++	}
++}
++
++// K11 scenario: an oversized waiter must not starve a waiter that fits.
++func TestF3OversizedWaiterDoesNotStarve(t *testing.T) {
++	for _, p := range f3Policies {
++		t.Run(p.String(), func(t *testing.T) {
++			b := newPolicyBreaker(t, p, 250, 100000, 0)
++			rel := hold(t, b, 200)
++			ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
++			defer cancel()
++			start(b, ctx, 320, nil)
++			time.Sleep(20 * time.Millisecond)
++			fits := start(b, ctx, 128, nil)
++			time.Sleep(20 * time.Millisecond)
++			rel()
++			if !admittedWithin(fits, time.Second) {
++				t.Fatalf("128-unit waiter not admitted (running=%d capacity=%d)", b.Running(), b.Capacity())
++			}
++		})
++	}
++}
++
++// capacity 500, 400 running; A(300) waits, then B(50): firstfit/smallest admit B at once, fifo does not.
++func TestF3BypassBehaviour(t *testing.T) {
++	for _, p := range f3Policies {
++		t.Run(p.String(), func(t *testing.T) {
++			b := newPolicyBreaker(t, p, 500, 100000, time.Hour)
++			rel := hold(t, b, 400)
++			defer rel()
++			ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
++			defer cancel()
++			done := make(chan struct{})
++			defer close(done)
++			start(b, ctx, 300, done)
++			time.Sleep(20 * time.Millisecond)
++			small := start(b, ctx, 50, done)
++			got := admittedWithin(small, 200*time.Millisecond)
++			want := p != PolicyFIFO
++			if got != want {
++				t.Fatalf("policy %s: small admitted=%v, want %v", p, got, want)
++			}
++		})
++	}
++}
++
++// firstfit aging: once the head waited longer than maxBypass, newcomers may not pass it.
++func TestF3FirstFitAgingGuard(t *testing.T) {
++	b := newPolicyBreaker(t, PolicyFirstFit, 500, 100000, 50*time.Millisecond)
++	rel := hold(t, b, 400)
++	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
++	defer cancel()
++	done := make(chan struct{})
++	defer close(done)
++	head := start(b, ctx, 300, done)
++	time.Sleep(100 * time.Millisecond) // head is now older than maxBypass
++	small := start(b, ctx, 50, done)
++	if admittedWithin(small, 200*time.Millisecond) {
++		t.Fatal("newcomer passed an aged head")
++	}
++	rel()
++	if !admittedWithin(head, time.Second) {
++		t.Fatal("aged head not admitted after release")
++	}
++	if !admittedWithin(small, time.Second) {
++		t.Fatal("small not admitted after head")
++	}
++}
++
++// smallest: with 100 free, waiters 80, 20, 50 (in that order) → 20 and 50 admitted, 80 waits.
++func TestF3SmallestOrder(t *testing.T) {
++	b := newPolicyBreaker(t, PolicySmallest, 100, 100000, time.Hour)
++	rel := hold(t, b, 100)
++	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
++	defer cancel()
++	done := make(chan struct{})
++	defer close(done)
++	w80 := start(b, ctx, 80, done)
++	time.Sleep(10 * time.Millisecond)
++	w20 := start(b, ctx, 20, done)
++	time.Sleep(10 * time.Millisecond)
++	w50 := start(b, ctx, 50, done)
++	time.Sleep(10 * time.Millisecond)
++	rel()
++	if !admittedWithin(w20, time.Second) || !admittedWithin(w50, time.Second) {
++		t.Fatal("20 and 50 should be admitted first")
++	}
++	if admittedWithin(w80, 100*time.Millisecond) {
++		t.Fatal("80 admitted although 20+50+80 > 100")
++	}
++}
++
++// invariant under concurrency and capacity flapping, for every policy; no leaked units.
++func TestF3NoOverAdmissionUnderCapacityChanges(t *testing.T) {
++	for _, p := range append([]AdmissionPolicy{PolicyLegacy}, f3Policies...) {
++		t.Run(p.String(), func(t *testing.T) {
++			b := newPolicyBreaker(t, p, 1000, 100000, 20*time.Millisecond)
++			var mu sync.Mutex
++			maxRun := uint64(0)
++			violations := 0
++			stop := make(chan struct{})
++			var fw, wg sync.WaitGroup
++			fw.Add(1)
++			go func() {
++				defer fw.Done()
++				caps := []int{1000, 250, 750, 500, 1250}
++				for i := 0; ; i++ {
++					select {
++					case <-stop:
++						return
++					default:
++					}
++					b.UpdateConcurrency(caps[i%len(caps)])
++					time.Sleep(200 * time.Microsecond)
++				}
++			}()
++			for g := 0; g < 64; g++ {
++				wg.Add(1)
++				go func(g int) {
++					defer wg.Done()
++					units := uint64(32 + (g%4)*96)
++					for i := 0; i < 50; i++ {
++						_ = b.Maybe(context.Background(), units, func() {
++							mu.Lock()
++							if r := b.Running(); r > maxRun {
++								maxRun = r
++							}
++							if b.Running() > 1250 {
++								violations++
++							}
++							mu.Unlock()
++							time.Sleep(50 * time.Microsecond)
++						})
++					}
++				}(g)
++			}
++			time.Sleep(10 * time.Millisecond)
++			close(stop)
++			fw.Wait()
++			b.UpdateConcurrency(1250)
++			finished := make(chan struct{})
++			go func() { wg.Wait(); close(finished) }()
++			select {
++			case <-finished:
++			case <-time.After(20 * time.Second):
++				t.Fatalf("policy %s: workers did not finish", p)
++			}
++			if violations != 0 {
++				t.Fatalf("running exceeded the maximum capacity %d times", violations)
++			}
++			if b.Running() != 0 || b.InFlight() != 0 {
++				t.Fatalf("leak: running=%d inflight=%d", b.Running(), b.InFlight())
++			}
++		})
++	}
++}
++
++// CPU gate: a waiter blocked only by the gate is admitted when utilisation drops, without any release.
++func TestF3GateRecheck(t *testing.T) {
++	mv := &atomic.Value{}
++	mv.Store(spmetricserver.SuperPodMetrics{CpuUtilization: 5})
++	b := NewResourceBreaker(ResourceBreakerParams{QueueDepthUnits: 1000, MaxConcurrencyUnits: 500,
++		InitialCapacityUnits: 500, ResourceUtilizationThreshold: 3, MetricValue: mv})
++	if err := b.SetAdmissionPolicy(PolicyFIFO, 0); err != nil {
++		t.Fatal(err)
++	}
++	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
++	defer cancel()
++	w := start(b, ctx, 10, nil)
++	if admittedWithin(w, 50*time.Millisecond) {
++		t.Fatal("admitted while CPU gate closed")
++	}
++	mv.Store(spmetricserver.SuperPodMetrics{CpuUtilization: 1})
++	if !admittedWithin(w, 200*time.Millisecond) {
++		t.Fatal("not admitted after CPU utilisation dropped below the threshold")
++	}
++}
++
++func TestF3PolicySwitchOnlyWhenIdle(t *testing.T) {
++	b := newTestResourceBreaker(100, 1000)
++	rel := hold(t, b, 10)
++	if err := b.SetAdmissionPolicy(PolicyFirstFit, 0); err != ErrBusy {
++		t.Fatalf("want ErrBusy while in flight, got %v", err)
++	}
++	rel()
++	deadline := time.Now().Add(time.Second)
++	for b.InFlight() != 0 && time.Now().Before(deadline) {
++		time.Sleep(time.Millisecond)
++	}
++	if err := b.SetAdmissionPolicy(PolicyFirstFit, 0); err != nil {
++		t.Fatal(err)
++	}
++	if p, _, _, _, _ := b.AdmissionStats(); p != "firstfit" {
++		t.Fatalf("policy = %s", p)
++	}
++}
++
++// a cancelled head is removed and does not block the queue (fifo).
++func TestF3CancelledHeadUnblocks(t *testing.T) {
++	b := newPolicyBreaker(t, PolicyFIFO, 100, 1000, 0)
++	rel := hold(t, b, 60)
++	defer rel()
++	hctx, hcancel := context.WithCancel(context.Background())
++	start(b, hctx, 80, nil) // head: 60+80 > 100
++	time.Sleep(10 * time.Millisecond)
++	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
++	defer cancel()
++	small := start(b, ctx, 30, nil) // fits, but FIFO keeps it behind the head
++	if admittedWithin(small, 50*time.Millisecond) {
++		t.Fatal("fifo let a waiter pass the head")
++	}
++	hcancel()
++	if !admittedWithin(small, time.Second) {
++		t.Fatal("waiter not admitted after the head was cancelled")
++	}
++}
+diff --git a/pkg/queue/sp_breaker.go b/pkg/queue/sp_breaker.go
+index 6bb48dc7f2..eb32eae45b 100644
+--- a/pkg/queue/sp_breaker.go
++++ b/pkg/queue/sp_breaker.go
+@@ -152,6 +152,7 @@ func (b *ResourceBreaker) QueueDepthUnits() int64 {
+ func newResourceSemaphore(initialCapacity uint64, metricValue *atomic.Value, resourceUtilizationThreshold float64) *resourceSemaphore {
+ 	queue := make(chan struct{}, 1) // Use a buffered channel with capacity 1 for notification
+ 	sem := &resourceSemaphore{queue: queue, metricValue: metricValue, resourceUtilizationThreshold: resourceUtilizationThreshold}
++	sem.aq.maxBypass, sem.aq.gateRecheck = defaultMaxBypass, defaultGateRecheck // [wasabi-repro F3]
+ 	sem.updateCapacity(initialCapacity)
+ 	return sem
+ }
+@@ -164,6 +165,8 @@ type resourceSemaphore struct {
+ 	queue                        chan struct{}
+ 	metricValue                  *atomic.Value
+ 	resourceUtilizationThreshold float64
++	policy                       atomic.Int32   // [wasabi-repro F3] AdmissionPolicy; 0 = legacy (upstream)
++	aq                           admissionQueue // [wasabi-repro F3] waiter list for non-legacy policies
+ }
+ 
+ // tryAcquire acquires resource units from the semaphore if there is enough capacity.
+@@ -183,6 +186,9 @@ func (s *resourceSemaphore) tryAcquire(resourceUnits uint64) bool {
+ 
+ // acquire waits until enough capacity is available to acquire the specified resource units.
+ func (s *resourceSemaphore) acquire(ctx context.Context, resourceUnits uint64) error {
++	if s.policyOf() != PolicyLegacy { // [wasabi-repro F3]
++		return s.acquireF3(ctx, resourceUnits)
++	}
+ 	for {
+ 		old := s.state.Load()
+ 		capacity, in := unpack(old)
+@@ -220,6 +226,10 @@ func (s *resourceSemaphore) release(resourceUnits uint64) {
+ 
+ 		newIn := in - resourceUnits
+ 		if s.state.CAS(old, pack(capacity, newIn)) {
++			if s.policyOf() != PolicyLegacy { // [wasabi-repro F3]
++				s.notifyF3()
++				return
++			}
+ 			// Notify waiting goroutines that capacity may be available.
+ 			select {
+ 			case s.queue <- struct{}{}:
+@@ -238,6 +248,10 @@ func (s *resourceSemaphore) updateCapacity(newCapacity uint64) {
+ 		_, in := unpack(old)
+ 
+ 		if s.state.CAS(old, pack(newCapacity, in)) {
++			if s.policyOf() != PolicyLegacy { // [wasabi-repro F3]
++				s.notifyF3()
++				return
++			}
+ 			// Notify waiting goroutines if capacity increased.
+ 			select {
+ 			case s.queue <- struct{}{}:
+-- 
+2.42.0.windows.2
+

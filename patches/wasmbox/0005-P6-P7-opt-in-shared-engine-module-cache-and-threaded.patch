@@ -1,0 +1,255 @@
+From 68533a225c4f19961f3efedc364aca79bd40e260 Mon Sep 17 00:00:00 2001
+From: wasabi-repro <repro@localhost>
+Date: Mon, 7 Dec 2026 12:16:02 +0800
+Subject: [PATCH] P6-P7: opt-in shared engine/module cache and threaded cgroup
+ pool
+
+---
+ internal/cgroup_manager/cgroup_manager.go | 60 +++++++++++++++
+ internal/config/config.go                 |  5 ++
+ internal/http_server/server.go            | 90 ++++++++++++++++++++---
+ 3 files changed, 146 insertions(+), 9 deletions(-)
+
+diff --git a/internal/cgroup_manager/cgroup_manager.go b/internal/cgroup_manager/cgroup_manager.go
+index 7943734..58cfd7f 100644
+--- a/internal/cgroup_manager/cgroup_manager.go
++++ b/internal/cgroup_manager/cgroup_manager.go
+@@ -8,12 +8,72 @@ import (
+ 	"path/filepath"
+ 	"strconv"
+ 	"strings"
++	"sync"
+ 	"time"
+ 	"webserver/internal/config"
+ )
+ 
+ type CgroupManager struct {
+ 	Config *config.CgroupManagerConfig
++	pool   cgroupPool // [wasabi-repro P7]
++}
++
++// [wasabi-repro P7] pool of pre-created threaded cgroups, reused across requests.
++type cgroupPool struct {
++	mu   sync.Mutex
++	free []string
++	n    int
++}
++
++const cgroupPoolMax = 256
++
++// AcquirePooled returns a threaded cgroup with cpu.max set for cfsQuota (millicores);
++// creates one only when the pool is empty.
++func (cm *CgroupManager) AcquirePooled(cfsQuota string) string {
++	cm.pool.mu.Lock()
++	var name string
++	if k := len(cm.pool.free); k > 0 {
++		name = cm.pool.free[k-1]
++		cm.pool.free = cm.pool.free[:k-1]
++		cm.pool.mu.Unlock()
++	} else {
++		cm.pool.n++
++		name = "pool-" + strconv.Itoa(cm.pool.n)
++		cm.pool.mu.Unlock()
++		cm.CreateCgroup(name)
++		cm.ChangeCgroupToThreaded(name)
++	}
++	cm.SetCgroupLimits(name, cfsQuota)
++	return name
++}
++
++// ReleasePooled moves the cgroup's threads back to the container cgroup and returns it to the pool.
++func (cm *CgroupManager) ReleasePooled(name string) {
++	threads, err := os.ReadFile(filepath.Join(cm.GetThreadCgroupPath(name), "cgroup.threads"))
++	if err != nil {
++		slog.Error("Failed to read pooled cgroup threads", "reason", err)
++	}
++	f, err := os.OpenFile(filepath.Join(cm.GetContainerCgroupPath(), "cgroup.threads"), os.O_APPEND|os.O_WRONLY, 0644)
++	if err != nil {
++		slog.Error("Failed to open container cgroup", "reason", err)
++		return // do not return a cgroup that may still hold a thread
++	}
++	for _, tid := range strings.Fields(string(threads)) {
++		if _, err := f.WriteString(tid + "\n"); err != nil {
++			slog.Error("Error while writing to container file", "reason", err)
++		}
++	}
++	f.Close()
++	cm.pool.mu.Lock()
++	if len(cm.pool.free) < cgroupPoolMax {
++		cm.pool.free = append(cm.pool.free, name)
++		cm.pool.mu.Unlock()
++		return
++	}
++	cm.pool.mu.Unlock()
++	if err := os.Remove(cm.GetThreadCgroupPath(name)); err != nil {
++		slog.Error("Failed to delete surplus pooled cgroup", "reason", err)
++	}
+ }
+ 
+ func (cm *CgroupManager) Init() {
+diff --git a/internal/config/config.go b/internal/config/config.go
+index 9f25b18..11da797 100644
+--- a/internal/config/config.go
++++ b/internal/config/config.go
+@@ -25,6 +25,11 @@ type WebServerConfig struct {
+ 	// [wasabi-repro P5] free wasmtime engine/module/linker/store right after each invocation instead of
+ 	// waiting for Go finalizers (Go GC cannot see C-allocated linear memory, so it accumulated until OOM).
+ 	EagerFree bool `env:"WASM_EAGER_FREE" env-default:"false"`
++	// [wasabi-repro P6] opt-in: share one wasmtime Engine and cache deserialized Modules
++	// (keyed by path+size+mtime). Store/instance (linear memory) stay per request.
++	ModuleCache bool `env:"WASM_MODULE_CACHE" env-default:"false"`
++	// [wasabi-repro P7] opt-in: reuse pre-created threaded cgroups instead of mkdir/rmdir per request.
++	CgroupPool bool `env:"CGROUP_POOL" env-default:"false"`
+ }
+ 
+ type HealthCheckConfig struct {
+diff --git a/internal/http_server/server.go b/internal/http_server/server.go
+index d2e6e01..944b49c 100644
+--- a/internal/http_server/server.go
++++ b/internal/http_server/server.go
+@@ -15,6 +15,7 @@ import (
+ 	"runtime"
+ 	"strconv"
+ 	"strings"
++	"sync"
+ 	"sync/atomic"
+ 	"syscall"
+ 	"time"
+@@ -171,8 +172,16 @@ func (ws *WebServer) IsValidRequest(headers http.Header) bool {
+ }
+ 
+ func (ws *WebServer) HandleThreadExecution(handlerID, requestID, wasmFile, memLimit, cpuLimit, wasmModuleParam string) (string, map[string]string, error) {
+-	var cgroupCreationTime, cgroupAssignTime time.Duration
+-	if ws.Config.PerRequestCgroup { // [wasabi-repro P3]
++	var cgroupCreationTime, cgroupAssignTime, cgroupReleaseTime time.Duration
++	cgroupName := requestID
++	if ws.Config.PerRequestCgroup && ws.Config.CgroupPool { // [wasabi-repro P7]
++		before := time.Now()
++		cgroupName = ws.CgroupManager.AcquirePooled(cpuLimit)
++		cgroupCreationTime = time.Since(before)
++		before = time.Now()
++		ws.CgroupManager.Assign(cgroupName, handlerID)
++		cgroupAssignTime = time.Since(before)
++	} else if ws.Config.PerRequestCgroup { // [wasabi-repro P3]
+ 		// Acquire a cgorup with according cpu/memory resource limits
+ 		beforeCgroupCreateTime := time.Now()
+ 		ws.CgroupManager.Acquire(requestID, cpuLimit, memLimit)
+@@ -190,9 +199,13 @@ func (ws *WebServer) HandleThreadExecution(handlerID, requestID, wasmFile, memLi
+ 	executionTime := time.Since(beforeExecutionTime)
+ 
+ 	// Delete the cgroup after the execution
+-	if ws.Config.PerRequestCgroup {
++	beforeRelease := time.Now()
++	if ws.Config.PerRequestCgroup && ws.Config.CgroupPool { // [wasabi-repro P7]
++		ws.CgroupManager.ReleasePooled(cgroupName)
++	} else if ws.Config.PerRequestCgroup {
+ 		ws.CgroupManager.Release(requestID)
+ 	}
++	cgroupReleaseTime = time.Since(beforeRelease)
+ 
+ 	timesData := map[string]string{
+ 		"Cgroup-Creation-Time": strconv.FormatInt(cgroupCreationTime.Milliseconds(), 10),
+@@ -201,6 +214,12 @@ func (ws *WebServer) HandleThreadExecution(handlerID, requestID, wasmFile, memLi
+ 		"Num-Current-Requests": strconv.Itoa(int(ws.CurrentRequests)),
+ 		"Pod":                  ws.CgroupManager.Config.PodUID,
+ 		"Wasmbox-Per-Request-Cgroup": strconv.FormatBool(ws.Config.PerRequestCgroup),
++		// [wasabi-repro P6/P7] microsecond breakdown + switches
++		"Wasmbox-Cgroup-Setup-Us":   strconv.FormatInt((cgroupCreationTime + cgroupAssignTime).Microseconds(), 10),
++		"Wasmbox-Cgroup-Release-Us": strconv.FormatInt(cgroupReleaseTime.Microseconds(), 10),
++		"Wasmbox-Exec-Us":           strconv.FormatInt(executionTime.Microseconds(), 10),
++		"Wasmbox-Cgroup-Pool":       strconv.FormatBool(ws.Config.CgroupPool),
++		"Wasmbox-Module-Cache":      strconv.FormatBool(ws.Config.ModuleCache),
+ 	}
+ 	for k, v := range wasmThreadOutput.Timings { // [wasabi-repro P4]
+ 		timesData[k] = v
+@@ -264,21 +283,33 @@ func (ws *WebServer) RunWasmtime(handlerID, requestID, wasmFile string, wasmModu
+ 
+ 	timings := map[string]string{} // [wasabi-repro P4]
+ 	beforeEngine := time.Now()
+-	engine := wasmtime.NewEngine()
+-	timings["Wasmbox-Engine-Us"] = usSince(beforeEngine)
+-	if ws.Config.EagerFree { // [wasabi-repro P5] deferred closes run LIFO: store, linker, module, engine
+-		defer engine.Close()
++	var engine *wasmtime.Engine
++	if ws.Config.ModuleCache { // [wasabi-repro P6] one shared engine, never closed
++		engine = sharedEngine()
++	} else {
++		engine = wasmtime.NewEngine()
++		if ws.Config.EagerFree { // [wasabi-repro P5] deferred closes run LIFO: store, linker, module, engine
++			defer engine.Close()
++		}
+ 	}
++	timings["Wasmbox-Engine-Us"] = usSince(beforeEngine)
+ 
+ 	slog.Debug("Loaded engine", "handler_id", strconv.Itoa(syscall.Gettid()), "memory_limit", maxMemory)
+ 
+ 	beforeModuleCreation := time.Now()
+-	module, err := wasmtime.NewModuleDeserializeFile(engine, filepath.Join("functions", wasmFile))
++	var module *wasmtime.Module
++	if ws.Config.ModuleCache { // [wasabi-repro P6]
++		var hit bool
++		module, hit, err = cachedModule(engine, filepath.Join("functions", wasmFile))
++		timings["Wasmbox-Module-Cache-Hit"] = strconv.FormatBool(hit)
++	} else {
++		module, err = wasmtime.NewModuleDeserializeFile(engine, filepath.Join("functions", wasmFile))
++	}
+ 	timings["Wasmbox-Module-Load-Us"] = usSince(beforeModuleCreation)
+ 	if err != nil {
+ 		return WasmThreadResult{Output: "", Err: err, Timings: timings}
+ 	}
+-	if ws.Config.EagerFree { // [wasabi-repro P5]
++	if ws.Config.EagerFree && !ws.Config.ModuleCache { // [wasabi-repro P5]; cached modules are shared
+ 		defer module.Close()
+ 	}
+ 	slog.Debug("Created module", "handler_id", strconv.Itoa(syscall.Gettid()), "memory_limit", maxMemory, "time", time.Since(beforeModuleCreation))
+@@ -480,6 +511,47 @@ func (ws *WebServer) RunWasmedgePreAlloc(handlerID, requestID, wasmFile string,
+ 	return WasmThreadResult{Output: output.String(), Err: err}
+ }
+ 
++// [wasabi-repro P6] shared engine + deserialized-module cache.
++var (
++	engineOnce   sync.Once
++	theEngine    *wasmtime.Engine
++	moduleMu     sync.RWMutex
++	moduleCache  = map[string]cachedMod{}
++)
++
++type cachedMod struct {
++	size  int64
++	mtime time.Time
++	mod   *wasmtime.Module
++}
++
++func sharedEngine() *wasmtime.Engine {
++	engineOnce.Do(func() { theEngine = wasmtime.NewEngine() })
++	return theEngine
++}
++
++// cachedModule returns the deserialized module for path, re-deserializing when the file changed.
++func cachedModule(engine *wasmtime.Engine, path string) (*wasmtime.Module, bool, error) {
++	st, err := os.Stat(path)
++	if err != nil {
++		return nil, false, err
++	}
++	moduleMu.RLock()
++	c, ok := moduleCache[path]
++	moduleMu.RUnlock()
++	if ok && c.size == st.Size() && c.mtime.Equal(st.ModTime()) {
++		return c.mod, true, nil
++	}
++	m, err := wasmtime.NewModuleDeserializeFile(engine, path)
++	if err != nil {
++		return nil, false, err
++	}
++	moduleMu.Lock()
++	moduleCache[path] = cachedMod{size: st.Size(), mtime: st.ModTime(), mod: m}
++	moduleMu.Unlock()
++	return m, false, nil
++}
++
+ func getMemoryInBytes(memory string) int64 {
+ 	maxMemoryInt, err := strconv.Atoi(memory)
+ 	if err != nil {
+-- 
+2.42.0.windows.2
+

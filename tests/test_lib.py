@@ -225,3 +225,25 @@ def test_thread_subclasses_do_not_shadow_thread_internals():
                 src = inspect.getsource(cls)
                 bad = [n for n in internals if f"self.{n} =" in src]
                 assert not bad, (cls.__name__, bad)
+
+
+def test_policy_projected_peak_guard_blocks_unsafe_raise():
+    """opt03 v2: a raise is blocked when the recent peak, scaled to the new ratio, would exceed the limit."""
+    kw = dict(budget_mib=1000, ewma_alpha=1.0, need_windows=1, cooldown_windows=0)
+    v1 = policy.DynamicOverbooking(policy.PolicyConfig(**kw))
+    v2 = policy.DynamicOverbooking(policy.PolicyConfig(guard="projected_peak", projected_peak_max=0.85, **kw))
+    # low average (0.3) but recent peak 0.72 (synchronized spikes at r=1.0): 0.72 * 1.25 = 0.9 > 0.85
+    r1 = v1.step(0, 0.3, True, False, window_peak_frac=0.72)
+    r2 = v2.step(0, 0.3, True, False, window_peak_frac=0.72)
+    assert r1["r_new"] == 1.25 and r2["r_new"] == 1.0 and r2["reason"] == "raise_blocked_projected_peak"
+    # low peak (0.21, low_actual): both raise
+    v3 = policy.DynamicOverbooking(policy.PolicyConfig(guard="projected_peak", **kw))
+    assert v3.step(0, 0.2, True, False, window_peak_frac=0.21)["r_new"] == 1.25
+    # OOM still forces a decrease under v2
+    v3.step(1, 0.2, True, False, window_peak_frac=0.21)
+    assert v3.step(2, 0.2, False, True, window_peak_frac=0.99)["reason"] == "oom_or_restart"
+
+
+def test_policy_default_guard_unchanged():
+    p = policy.DynamicOverbooking(policy.PolicyConfig(budget_mib=1000))
+    assert p.cfg.guard == "ewma"

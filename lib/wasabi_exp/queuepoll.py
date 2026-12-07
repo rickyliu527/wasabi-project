@@ -55,3 +55,13 @@ def set_capacity(pod_ip: str, units: int, reason: str) -> dict:
 
 def get_capacity(pod_ip: str) -> dict:
     return requests.get(f"http://{pod_ip}:8022/sp-capacity", timeout=2).json()
+
+
+def set_policy(pod_ip: str, name: str, max_bypass_ms: int | None = None) -> dict:
+    """[F3] switch the queue-proxy admission policy (legacy|fifo|firstfit|smallest); only allowed while idle."""
+    params = {"name": name}
+    if max_bypass_ms:
+        params["max_bypass_ms"] = int(max_bypass_ms)
+    r = requests.put(f"http://{pod_ip}:8022/sp-policy", params=params, timeout=2)
+    r.raise_for_status()
+    return r.json()

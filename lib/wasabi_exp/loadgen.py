@@ -49,7 +49,9 @@ GOLDEN_PATH = ROOT / "workloads" / "golden.json"
 COLUMNS = ["request_id", "app_id", "class", "input_id", "scheduled_ms", "send_ms", "finish_ms", "latency_ms",
            "http_status", "correct", "error", "queue_ms", "pod", "server_exec_ms", "module_load_us",
            "instantiate_us", "call_us", "server_recv_unix_us", "server_proc_start_unix_us", "memory_request",
-           "cpu_quota", "send_lag_ms"]
+           "cpu_quota", "send_lag_ms", "wasmbox_breakdown"]
+# wasmbox_breakdown (optimisation experiments, P6/P7 headers): "engine_us|cgroup_setup_us|cgroup_release_us|exec_us|cache_hit";
+# NA when the image does not send those headers (all formal runs).
 
 
 @dataclass
@@ -141,6 +143,10 @@ class LoadGen:
                 row["call_us"] = h.get("Wasmbox-Call-Us", "NA")
                 row["server_recv_unix_us"] = h.get("Wasmbox-Recv-Unix-Us", "NA")
                 row["server_proc_start_unix_us"] = h.get("Wasmbox-Process-Start-Unix-Us", "NA")
+                if "Wasmbox-Cgroup-Setup-Us" in h:
+                    row["wasmbox_breakdown"] = "|".join(h.get(k, "NA") for k in (
+                        "Wasmbox-Engine-Us", "Wasmbox-Cgroup-Setup-Us", "Wasmbox-Cgroup-Release-Us",
+                        "Wasmbox-Exec-Us", "Wasmbox-Module-Cache-Hit"))
                 if resp.status == 200:
                     got = text.removeprefix("WASM output: ").strip()
                     exp = self.golden.get(r.input_id)

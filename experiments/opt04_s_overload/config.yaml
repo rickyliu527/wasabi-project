@@ -1,0 +1,46 @@
+# opt04 — S (stock Knative, shared WasmBox) under overload: queue-proxy memory limit and containerConcurrency.
+# Same protocol and 4 cores / 4 GiB budget (incl. queue-proxy) as Exp03.
+seed: 904
+repetitions: 3
+sample_interval_s: 1.0
+groups_under_test: [N, W, S, F]
+n_apps: 10
+workloads:
+  cpu:   {classes: [cpu_mid]}                         # CPU-only
+  mixed: {classes: [light, cpu_mid, mem_mid]}         # light / CPU / memory, app i -> classes[i % 3]
+extra_classes:   # experiment-local classes (headers in MiB / millicores)
+  cpu_mid: {input: prime-mid, memory_request: 64, cpu_quota: 1000}
+  mem_mid: {input: mem-64, memory_request: 128, cpu_quota: 500}
+offered_rps: [10, 50, 100, 200, 500]
+extra_rps_if_not_saturated: [800, 1200]   # appended only if pilot shows no saturation at 500
+warmup_s: 30
+measure_s: 120
+cooldown_s: 20
+request_timeout_s: 30
+slo: {p99_ms: 500, success_rate: 0.99}
+# Fixed aggregate budget INCLUDING queue-proxy: 4 cores / 4 GiB of LIMITS.
+budget: {cpu_m: 4000, mem_mi: 4096}
+qp: {cpu_request: 50m, cpu_limit: 100m, mem_request: 32Mi, mem_limit: 64Mi}
+groups:
+  default: &base
+    scaling: {min_scale: 1, max_scale: 1, initial_scale: 1, metric: concurrency, window: "60s"}
+    annotations: &qp
+      queue.sidecar.serving.knative.dev/cpu-resource-request: "50m"
+      queue.sidecar.serving.knative.dev/cpu-resource-limit: "100m"
+      queue.sidecar.serving.knative.dev/memory-resource-request: "32Mi"
+      queue.sidecar.serving.knative.dev/memory-resource-limit: "64Mi"
+  N: *base
+  W: *base
+  S: *base
+  F:
+    scaling: {min_scale: 1, max_scale: 1, initial_scale: 1, metric: memory, window: "60s"}
+    annotations: *qp
+    # memory admission capacity = user memory limit (no overbooking here); queue = 4x
+    superpod: {concurrent_resource_request: 4032, queue_depth_resource_units: 16128, resource_utilization_threshold: 10000}
+
+opt:
+  variants:
+    qp64_cc0:  {qp_mem_limit: 64Mi,  container_concurrency: 0}   # formal Exp03 S configuration (fresh baseline)
+    qp256_cc0: {qp_mem_limit: 256Mi, container_concurrency: 0}   # larger sidecar memory, still unbounded
+    qp64_cc8:  {qp_mem_limit: 64Mi,  container_concurrency: 8}   # bounded concurrency (Knative queue depth 10x cc)
+  points: [[cpu, 100], [cpu, 500], [mixed, 200], [mixed, 500]]

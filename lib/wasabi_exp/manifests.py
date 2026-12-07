@@ -85,6 +85,8 @@ class WasmBoxEnv:
     reporting_period_ms: int = 50
     metrics_window: int = 5
     memory_limit_mb: int = 650000         # upstream value (readiness effectively disabled, W11)
+    module_cache: bool = False            # P6 opt-in (optimisation experiments only); env added only when True
+    cgroup_pool: bool = False             # P7 opt-in (optimisation experiments only); env added only when True
 
 
 @dataclass
@@ -155,6 +157,10 @@ def _wasmbox_container(spec: GroupSpec, sub_path: str) -> dict:
         "PER_REQUEST_CGROUP": str(w.per_request_cgroup).lower(),
         "WASM_EAGER_FREE": str(w.eager_free).lower(),
     }
+    if w.module_cache:   # P6 — only emitted when enabled, so formal-experiment manifests are unchanged
+        env["WASM_MODULE_CACHE"] = "true"
+    if w.cgroup_pool:    # P7
+        env["CGROUP_POOL"] = "true"
     envl = [{"name": k, "value": v} for k, v in env.items()]
     envl.insert(1, {"name": "POD_UID", "valueFrom": {"fieldRef": {"fieldPath": "metadata.uid"}}})
     return {

@@ -28,6 +28,8 @@ S：原版 Knative + 共享 WasmBox；F：fork Knative + 共享 WasmBox + resour
 4. **resource-aware admission（F）的主要價值是「過載保護」**，不是提升吞吐：過載時 F 以 503 快速拒絕，維持約 49–130 RPS goodput、
    0 次 OOM；S（無並行上限）在過載時 queue-proxy sidecar 被 OOM kill、進入 CrashLoop，goodput 掉到 2–10 RPS。
    Exp05 的異質負載下，F 在所有 mix 都避免了 S/S-fair 的 user-container OOM。
+   **但 S 的崩潰主要是設定造成的**：第 6 章 opt04 把 S 的並行上限設為 8 後，mixed 200 RPS 的 goodput 從 6.9 升到 130 RPS，與 F 相當；
+   F 的優勢留在 CPU 密集負載（49 vs 26 RPS）與「不必事先選定並行數」。
 5. **CPU utilization gate 在本實驗中有害**：gate 開啟（3 cores）時，light 探針的排隊 P50 從約 1 ms 升到約 2.4 s；
    異質負載的 light 類 P99，F（有 gate）普遍不優於、甚至差於 F-abl（無 gate）。
 6. **超額預訂（Exp06）**：宣告遠大於實際用量時，r 到 3.0 仍滿足 SLO，且 r=1.0 在 staggered 情境反而違反 SLO（admission 過嚴）；
@@ -35,8 +37,17 @@ S：原版 Knative + 共享 WasmBox；F：fork Knative + 共享 WasmBox + resour
    達到接近最佳 static 的 P99，但在同步尖峰屬「事後反應」，仍發生 OOM。
 7. **CPU 隔離**：per-request threaded cgroup 能把吵鬧鄰居造成的 P99 惡化限制在 +11%（獨立 container 為 +4%），quota 生效
    （250/500/1000 m → 1,359/658/351 ms，近乎線性）；但建立 cgroup 本身在短請求上的 P99 成本約 11 ms。
+   第 6 章查明這個成本來自並行時搬移執行緒的核心鎖競爭，開啟主機的 `favordynmods` 並重用 cgroup 後可以消除（P99 17.9 → 6.3 ms）。
 8. **負載相關性**：真實 Azure trace（低速、尖峰不同步）下共享節省 72% 記憶體配置；合成 trace（40 RPS）下共享組會擴到 7–8 個
    大 Pod，配置量反而比 N/W 多 22–42%，但失敗率遠低於 N/W（N/W 受 quota 上限 32 Pod 限制而大量逾時）。
+
+9. **優化實驗（第 6 章，共 297 個 run）**：每項改動不論好壞都附上量測結果。
+   - 把 admission 從上游會插隊的方式改成 `firstfit`（可插隊但有 2 s 等待上限），高負載 P99 −28%，大請求被餓死的時間從 6.3 s 降到 2.3 s；
+     嚴格 `fifo` 雖然最公平，但小請求延遲變成約 40 倍。
+   - WasmBox 模組快取＋cgroup 重用讓 warm P99 −25～38%，quota 仍正確，吞吐量沒有變化。
+   - 主機 cgroup2 掛載選項 `favordynmods` 在並行負載下把每請求 cgroup 的成本消除：Exp07 情境 III 的 P99 從 17.9 ms 降到 6.3 ms（與完全不用 cgroup 相同）；依序請求下則沒有效果。
+   - 動態超額預訂 v2 在同步尖峰下 0 次 OOM，平均 goodput 與 v1 相同，但不再調高超額比例。
+   - CPU gate 重新檢查**沒有可量測的效果**（−2～4%）。
 
 另外，我們在上游原始碼中找到並記錄了 **13 項 WasmBox 與 11 項 fork 的行為/缺陷**，其中包含一個新的
 **上游喚醒（liveness）缺陷 K11**（以決定性測試重現 5/5），以及一個會讓所有記憶體量測失真的 **WasmBox 線性記憶體洩漏（W13）**。
@@ -169,7 +180,7 @@ Istio、Ceph 與 swap。因此本專題比較的是**機制與趨勢是否成立
 | multiplexer 開銷中位數約 1 ms | Exp01：Wasm warm 約 11 ms vs native 1.8 ms；Exp07：每請求 cgroup 的 P99 成本約 11 ms | **不一致**。可能原因：本專題用 pinned 原始碼（wasmtime、無記憶體預配置、每請求重建 engine 與 deserialize 模組，W6/W10），以及不同的硬體與 VM |
 | 低流量下 warm 服務時間與 Knative+WasmEdge 相近 | Exp01：S/F warm（11 ms）與 W（11 ms）相近 | 一致（本專題的 W 相當於論文的「Wasm 直接接到 container 平台」） |
 | 資源感知 autoscaler 優於 concurrency autoscaler | Exp04：突發都落在一個共享 Pod 內，F 與 S 都只用 1 個 Pod，**無法驗證**；Exp08 uniform 下 F 反而建立較多 Pod（37 vs 11） | 未能驗證 |
-| （論文未特別評估）CPU utilization gate、FIFO 喚醒 | Exp05：gate 增加小請求延遲；head-of-line 阻塞；新發現上游喚醒缺陷 K11 | 本專題的補充發現 |
+| （論文未特別評估）CPU utilization gate、等待佇列的排程方式 | Exp05：gate 增加小請求延遲；新發現上游喚醒缺陷 K11；opt01：原本的 admission 會讓新請求插隊，大請求可能被餓死（第 6 章） | 本專題的補充發現 |
 
 ## 2. 研究背景與目標
 
@@ -323,7 +334,7 @@ SLO：P99 ≤ 500 ms、成功率 ≥ 99%。
 - 但以**宣告配置**計，共享 Pod 固定 2,080 MiB；app 數少時反而較浪費（N 的損益兩平點約 33 個 app、W 約 22 個）。
 - 在同樣 quota 下，N/W 卡在「每 app 一個 Pod 的 requests」耗盡 quota（40 個），S/F 則一直到 CPU 飽和才違反 SLO，
   密度提升約 **7.3–7.7 倍**。F 略高於 S（307 vs 293），差距在 run 間變異範圍內，不宜過度解讀。
-- 一個 S sustainable run 出現 queue-proxy OOMKilled（見第 7 節），未影響該 run 的判定。
+- 一個 S sustainable run 出現 queue-proxy OOMKilled（見第 8 章），未影響該 run 的判定。
 
 圖：`results/figures/exp02_memory_density/memory_vs_apps.png`。
 
@@ -364,7 +375,7 @@ SLO：P99 ≤ 500 ms、成功率 ≥ 99%。
   原因是 fork 的 ResourceBreaker 以 queue depth 上限快速回 503，queue-proxy 的記憶體因此有界。
 - S 使用 stock Knative 預設的 **無並行上限（containerConcurrency = 0）**，過載時 queue-proxy 緩衝大量請求、超過 64 MiB limit
   被 OOM kill。以 S cpu 100 RPS r02 為例：Pod CPU 在 queue-proxy 存活時約 3.9 cores，CrashLoop 期間為 0，
-  因為使用中位數，表中 S 的 CPU 使用率顯示為 0（`throughput.csv`）。**這個崩潰模式與我們選定的 sidecar 記憶體上限有關**（見第 7 節），
+  因為使用中位數，表中 S 的 CPU 使用率顯示為 0（`throughput.csv`）。**這個崩潰模式與我們選定的 sidecar 記憶體上限有關**（見第 8 章；第 6.5 節的 opt04 已量測修正設定後的結果），
   不代表共享 WasmBox 本身在 100 RPS 就無法運作。
 - mixed 200/500 RPS 下 N/W 的 P99 很低（88–320 ms）但失敗率 60%：這是 survivorship bias，表示只有短請求成功，
   重請求全部逾時或 OOM。比較時應同時看失敗率。
@@ -432,7 +443,7 @@ F（memory admission B = 768 MiB + CPU gate 3 cores）、F-abl（無 gate）。m
 |---|---|
 | admission 不變式（12 個 256 MiB 重疊請求，B = 768） | 3/3 run 最大 running = 768 = capacity；6 個 200、6 個 503（符合 queue depth） |
 | CPU gate | gate 開（3 cores）：探針排隊 P50 約 2.3–2.4 s、P99 約 5.9 s；gate 關：排隊 P50 約 1 ms，延遲 P50 14–50 ms |
-| head-of-line | 20 個小請求（32 MiB）在大請求（256 MiB）後面全部等待，排隊 P50 約 640–660 ms，0 個在大請求之前被放行 |
+| head-of-line（**設計有誤，見下方更正**） | 20 個小請求（32 MiB）排隊 P50 約 640–660 ms，0 個在大請求之前被放行 |
 
 **分析**：
 - memory admission 的效益很明確：在記憶體是瓶頸的 mix（33/34/33、10/10/80）中，F 是唯一同時維持 goodput 又不 OOM 的設計；
@@ -440,7 +451,7 @@ F（memory admission B = 768 MiB + CPU gate 3 cores）、F-abl（無 gate）。m
 - **CPU gate 沒有帶來改善**：主實驗中 F 與 F-abl 的 goodput 幾乎相同，而高負載下 light 類 P99，F（1,429–1,889 ms）
   明顯差於 F-abl（828–833 ms）。微測顯示 gate 會讓請求在 CPU 忙碌時整批等待，甚至是只需幾 ms 的小請求。
   另外，fork 只在 release 或 capacity 改變時喚醒等待者，CPU 指標下降時不會主動喚醒，這是可能的原因之一（K4、K9、K11）。
-- head-of-line 微測證實 fork 的等待佇列實質上是 FIFO 喚醒：大請求擋住所有能放得下的小請求（K9）。
+- **更正（2026-12-07）**：原本寫「head-of-line 微測證實 fork 的等待佇列是 FIFO、大請求擋住小請求」是錯的。這個微測的 2 個填充請求加上大請求剛好是 3 × 256 = 768 = capacity，大請求其實**立刻就被放行**（排隊約 1.5 ms），小請求等待只是因為 capacity 已滿，並沒有測到「排隊順序」。重新閱讀程式碼後發現，原本的 admission 對新到的請求**不檢查是否已有人在等**，放得下就直接進入（插隊，barging），所以它不是 FIFO；真正的風險是大請求可能被一連串小請求餓死。第 6 章的 opt01 用重新設計的微測驗證了這一點。
 
 圖：`results/figures/exp05_queuing/p99_by_class.png`；時間線 `results/csv/queuing_timeline_*.csv`。
 
@@ -519,6 +530,7 @@ quota 微測（prime-high 執行時間中位數，ms）：
   無 cgroup 時增加 45%（II）。
 - **但 cgroup 本身的固定成本很明顯**：短請求（prime-low 約 3 ms）有 cgroup 時 P99 約 18 ms，沒有時約 7 ms，
   每請求約 11 ms 的 P99 成本來自建立/刪除 threaded cgroup 與寫入 `cgroup.threads`。對短函式來說，這比吵鬧鄰居的影響更大。
+  （第 6.4 節 opt05 進一步查明：主要成本是並行時把執行緒搬進 cgroup 的核心鎖競爭；以 `favordynmods` 掛載 cgroup2 並重用 cgroup 後，P99 降到 6.3 ms，與無 cgroup 相同。）
 - 注意 WasmBox 的 quota 是**每個 invocation 一個 cgroup**，不是每個 app：同一個 app 的 k 個並行請求可以拿到 k 倍 quota（W5）。
   本實驗的 A 以 closed-loop stream 數控制，因此 A 在 200% 時恰好用滿 2 個 1000m quota。
 
@@ -630,20 +642,319 @@ K11 是在批次執行中發現的：我們自己的 F1 測試因為 capacity �
 
 ### 5.5 依結果提出的優化建議
 
-| 觀察 | 建議 | 預期效果 |
-|---|---|---|
-| WasmBox 每請求重建 engine、deserialize 模組、建立 cgroup（Exp01：warm 11 ms vs native 1.8 ms；Exp07：cgroup 約 11 ms P99） | 加入模組／engine 快取；預先建立 cgroup pool，或對短請求只在 quota 需要時建立 cgroup | 縮小 warm 延遲差距，降低 Exp04 中共享組 2.5–3 倍的 P99 代價 |
-| S（cc = 0）過載時 queue-proxy OOM（Exp03） | 共享 Pod 必須設定有限的 containerConcurrency 或 queue depth，並把 sidecar 記憶體上限與並行上限一起規劃 | 把崩潰轉為可控的 503（F 已證明可行） |
-| CPU gate 增加延遲、未提升 goodput（Exp05） | 預設關閉 gate；若要使用，需在 CPU 指標下降時主動喚醒等待者，並改用較短的取樣窗口 | 避免小請求被批次延遲 |
-| FIFO 喚醒造成 head-of-line 與 K11 starvation（Exp05、K11） | 喚醒時檢查所有放得下的等待者（或為每個等待者設條件變數），被喚醒但放不下的請求要把 token 傳下去 | 消除 starvation，提高小請求吞吐 |
-| 動態超額預訂在同步尖峰才反應（Exp06） | 加入相關性預測（例如以 Exp08 的 pairwise Pearson 或尖峰對齊度作為上限），同步度高時限制 r ≤ 1.25 | 避免第一次 OOM |
-| memory autoscaler 在定速負載下仍 churn（Exp08 F uniform 37 個 Pod） | 調整 stable window 或為 memory 指標加 hysteresis | 減少不必要的 Pod 建立 |
+| 觀察 | 建議 | 預期效果 | 實測（第 6 章） |
+|---|---|---|---|
+| WasmBox 每請求重建 engine、deserialize 模組、建立 cgroup（Exp01：warm 11 ms vs native 1.8 ms；Exp07：cgroup 約 11 ms P99） | 加入模組／engine 快取；預先建立 cgroup pool，或對短請求只在 quota 需要時建立 cgroup | 縮小 warm 延遲差距，降低 Exp04 中共享組 2.5–3 倍的 P99 代價 | 已實作 P6/P7（6.4）：warm P99 −25～38%、quota 正確、吞吐量不變；並行時再加上主機 `favordynmods`，cgroup 成本消除 |
+| S（cc = 0）過載時 queue-proxy OOM（Exp03） | 共享 Pod 必須設定有限的 containerConcurrency 或 queue depth，並把 sidecar 記憶體上限與並行上限一起規劃 | 把崩潰轉為可控的 503（F 已證明可行） | 已量測（6.5）：cc = 8 時過載 goodput 提高 4～70 倍，sidecar 不再 OOM |
+| CPU gate 增加延遲、未提升 goodput（Exp05） | 預設關閉 gate；若要使用，需在 CPU 指標下降時主動喚醒等待者，並改用較短的取樣窗口 | 避免小請求被批次延遲 | 已實作重新檢查（6.2）：只改善 2–4%，建議仍為關閉 gate |
+| 喚醒 token 不傳遞造成 K11 starvation；新請求插隊可能餓死大請求（Exp05、K11、opt01） | 改用明確的等待佇列與排程策略 | 消除 starvation 與長尾 | 已實作 F3（6.2）：`firstfit` P99 −28%，大請求等待 6.3 → 2.3 s |
+| 動態超額預訂在同步尖峰才反應（Exp06） | 加入相關性預測（例如以 Exp08 的 pairwise Pearson 或尖峰對齊度作為上限），同步度高時限制 r ≤ 1.25 | 避免第一次 OOM | 以「預估峰值防護」實作 v2（6.3）：同步尖峰 0/3 OOM，但門檻為 in-sample |
+| memory autoscaler 在定速負載下仍 churn（Exp08 F uniform 37 個 Pod） | 調整 stable window 或為 memory 指標加 hysteresis | 減少不必要的 Pod 建立 | 未實作 |
 
 ---
 
-## 6. 結果有效性檢查
+## 6. 優化實驗：改動與對表現的影響（opt01–opt05）
 
-1. **全部 626 個 run 有效**：validity 由 runner 依預先定義的規則判定（Pod UID、restart、殘留資源、client lag/drop、守恆）。
+第 5 章列出的修正與建議中，有七項我們實際實作並量測（opt01–opt04），另外以 opt05 檢查核心更新的影響。本章逐項說明改了什麼、怎麼量、對表現的影響；
+**效果好、沒效果或變差的都列出**。
+
+共同原則：
+
+- **所有改動都是開關，預設維持原本行為**，所以第 4 章的正式結果不受影響。
+- **每個實驗都在同一批重跑基準組**（legacy／base／v1／qp64_cc0）來對照，不和第 4 章的正式資料直接相比。
+  資料放在 `results/raw/opt0*`，彙整在 `results/csv/opt0*.csv`，產生腳本為 `scripts/analyze_opt.py`。
+- 每種情況重複 3 次，表中為 3 次的中位數；「vs 基準」是相對同批基準的變化。
+- **環境差異**：優化批次執行前 VM 重開，Linux 核心自動從 7.0.0-1013 更新為 7.0.0-1017。opt05 專門檢查這件事的影響（6.4 節）。
+- **有效性**：opt01–opt04 共 276 個 run、opt05 共 21 個 run，全部有效、0 個作廢，第二輪補跑全部跳過。
+  opt01 多出的 1 個 `micro_hol__F-abl__firstfit` 是開發時的試跑，不列入分析。
+
+### 6.1 總覽
+
+| # | 改動 | 位置 | 對表現的影響（摘要） | 評價 |
+|---|---|---|---|---|
+| O1 | admission 排隊策略：`fifo`、`firstfit`、`smallest`（取代原本會插隊的 legacy） | fork patch F3（`/sp-policy`） | 高負載混合流量 P99 降 15–43%，goodput 不變；`fifo` 讓小請求延遲變成約 40–100 倍，`firstfit`／`smallest` 讓小請求維持快速或更快；大請求被餓死的時間從 6.3 s 降到 0.6–2.3 s | **有效，但有取捨** |
+| O2 | CPU gate 每 5 ms 重新檢查 | F3 | 被 gate 擋住的請求 P50 只降 4%（2,340 → 2,236 ms） | **幾乎沒效果** |
+| O3 | WasmBox 共用 engine＋模組快取 | WasmBox P6 | 模組載入 162 → 7 µs、執行 −15%；hello P99 −18%，P50 不變；吞吐量不變 | 小幅有效 |
+| O4 | WasmBox 重複使用預建的 cgroup | WasmBox P7 | cgroup 建立 325 → 165 µs、釋放 121 → 72 µs；hello P50 −10%、P99 −34%；CPU quota 仍正確生效；吞吐量不變 | 小幅有效 |
+| O5 | 主機 cgroup2 掛載選項 `favordynmods` | 主機設定 | 依序請求下沒有效果；**並行負載下 cgroup 建立 −93%、B 的 P99 17.9 → 7.0 ms**；與 P6/P7 合用時 P99 6.3 ms，與不用 cgroup 相同（opt05） | **並行時大幅有效** |
+| O6 | 動態超額預訂 v2（預估峰值防護） | `policy.py` | 同步尖峰：OOM 從 1/3 個 run 降到 0；失敗率持平（v1 平均 43%、v2 43%），結果更穩定；但 r 一直停在 1.0，非同步情境的收益略降 | **用收益換安全** |
+| O7 | 共享組 S 的設定：sidecar 256 MiB，或限制並行 cc = 8 | Knative 設定 | cc = 8：mixed 200 RPS 的 goodput 6.9 → 130 RPS（約 19 倍），與 F 相當；sidecar 256 MiB：消除 sidecar OOM，goodput 提高 3.4–30 倍，但 mixed 負載下使用者 container 改為 OOM | **大幅有效**（更正第 4.3 節對 S 的解讀） |
+
+### 6.2 O1／O2：admission 排隊策略（opt01，fork patch F3）
+
+**改了什麼**
+
+上游的 `ResourceBreaker` 用一個只有 1 格的通知 channel 喚醒等待者。新請求**不檢查是否已有人在等**，放得下就直接進入（插隊）；
+被喚醒但放不下的請求會吃掉 token（K11）。
+
+F3 新增一個用 mutex 保護、依到達順序排列的等待清單，以及三種可在執行中切換的策略（`PUT /sp-policy?name=`）：
+
+- `fifo`：嚴格依到達順序，隊首放不下時後面的人都要等。
+- `firstfit`：依到達順序掃描，放得下的都放行（backfilling）。隊首等超過 `max_bypass`（2 s）後，任何人都不能再插到它前面。
+- `smallest`：小請求優先，同樣有 2 s 的等待上限保護最老的請求。
+
+三種策略共同的規則：
+
+- 比目前 capacity 還大的請求會被略過，不會卡住整個佇列（修正 K11）。
+- CPU gate 關閉時，每 5 ms 重新檢查一次（O2）。上游只在有請求結束或 capacity 改變時才檢查。
+
+正確性驗證：
+
+- Go 單元測試 8 項，在 `-race -count=3` 下通過。項目包括並行 capacity 抖動下不超發、不洩漏，K11 情境不卡住，以及各策略的順序。
+- 實機微測 `micro_admission`：4 種策略的 running 最大值都等於 capacity 768 MiB，沒有超發。
+
+**微測 1：小請求排在放不下的大請求後面（`micro_order`）**
+
+設定：capacity 768。2 個 256 MiB 填充請求（持有 500 ms）→ 50 ms 時到達 384 MiB 的大請求（放不下）→ 20 個 32 MiB 小請求。
+
+| 策略 | 大請求排隊（ms） | 大請求延遲（ms） | 小請求 P50（ms） | 小請求 P99（ms） | 比大請求先被放行的小請求 |
+|---|--:|--:|--:|--:|--:|
+| legacy（上游） | 637 | 1,350 | 5.6 | 21.5 | 20/20 |
+| fifo | 685 | 1,383 | **594.7** | 683.9 | 0/20 |
+| firstfit | 647 | 1,331 | 5.3 | 43.3 | 20/20 |
+| smallest | 660 | 1,343 | 5.2 | 35.7 | 20/20 |
+
+在這個情境中，大請求一定要等填充請求結束，所以讓小請求插隊**不會傷害大請求**。
+嚴格 FIFO 讓小請求白等約 590 ms，延遲變成約 100 倍，大請求卻沒有變快。
+
+**微測 2：小請求持續湧入時，大請求會不會被餓死（`micro_starve`）**
+
+設定同上，但小請求改成 6 秒內每秒 24 個、每個 96 MiB。
+
+| 策略 | 大請求排隊（ms） | 大請求延遲（ms） | 串流成功數 | 串流 P50 / P99（ms） | 比大請求先被放行的串流請求 |
+|---|--:|--:|--:|--:|--:|
+| legacy（上游） | **6,326** | **7,004** | 86/144 | 760 / 1,158 | 86 |
+| fifo | 639 | 1,348 | 84/144 | 1,048 / 1,547 | 0 |
+| firstfit | 2,295 | 3,024 | 86/144 | 998 / 1,196 | 26 |
+| smallest | 2,296 | 2,988 | 86/144 | 1,001 / 1,199 | 26 |
+
+- **上游確實會餓死大請求**：只要小請求持續湧入、資源從未一次空出 384 MiB，大請求就一直等到小請求流結束（約 6.3 s）。
+- `fifo` 把大請求的等待降到 0.64 s（−90%），代價是串流請求 P50 +38%。
+- `firstfit`／`smallest` 在 2 s 等待上限後保護大請求（2.3 s，−64%），串流的 P99 與上游相近。
+- 三次重複的結果非常一致（大請求排隊時間差距 < 5%）。
+
+**真實混合負載（Exp05 replay，6 個 app，每 run 量測 120 s）**
+
+F-abl（CPU gate 關閉），高負載 16 RPS：
+
+| 混合比例（light/cpu/mem） | 策略 | goodput（RPS） | 失敗率 | P50（ms） | P99（ms）[95% CI] | P99 vs legacy |
+|---|---|--:|--:|--:|--:|--:|
+| 33/34/33 | legacy | 12.78 | 20.2% | 459 | 2,537 [2,354, 2,560] | – |
+| | fifo | 12.70 | 20.6% | 738 | 1,707 [1,630, 1,879] | **−33%** |
+| | firstfit | 13.06 | 18.4% | 418 | 1,821 [1,800, 1,869] | −28% |
+| | smallest | 13.12 | 18.0% | 367 | 1,814 [1,812, 1,834] | −29% |
+| 10/10/80（記憶體密集） | legacy | 5.93 | 62.9% | 1,257 | 2,022 [2,014, 2,041] | – |
+| | fifo | 6.09 | 61.9% | 1,256 | 1,575 [1,539, 1,589] | −22% |
+| | firstfit | 5.81 | 63.7% | 1,304 | 1,445 [1,442, 1,467] | **−29%** |
+| | smallest | 5.43 | 66.1% | 1,329 | 1,723 [1,709, 1,726] | −15% |
+| 80/10/10（大多是小請求） | 四種策略 | 16.00 | 0% | 5.5–5.6 | 734–735 | 0% |
+
+各類請求的 P50（ms），33/34/33 高負載：
+
+| 策略 | light | cpu_heavy | mem_heavy |
+|---|--:|--:|--:|
+| legacy | 10.3 | 441 | 1,284 |
+| fifo | 409.8 | 829 | 1,217 |
+| firstfit | 22.1 | 454 | 1,304 |
+| smallest | 8.8 | 382 | 1,373 |
+
+**分析**
+
+- **原本的 legacy 有長尾**：mem_heavy 的 P99 約 3.0 s，佇列等待的 P99 約 2.3 s，原因是大請求被插隊。
+  三種新策略都把整體 P99 降低 15–33%；goodput 和失敗率的變化都在 ±0.4 RPS／±3 個百分點內。
+- **fifo 用公平換延遲**：light 請求的 P50 從 10 ms 變成 410 ms（約 40 倍），因為它們要排在 mem_heavy 後面。
+  對延遲敏感的小函式來說，這不能接受。
+- **firstfit 是最平衡的選擇**：小請求仍然很快（P50 22 ms），大請求最多被插隊 2 s，P99 −28%，goodput +2%，失敗率 −1.8 個百分點。
+- **smallest 在記憶體密集的混合下較差**：失敗率比 legacy 高 3.2 個百分點，light 類失敗率 51% vs 33%。
+  原因是大請求等得更久，持續佔住佇列深度（queue depth），新到的 light 請求更常因為佇列滿而被回 503。
+- **中負載（8 RPS）與小請求為主的流量**：排隊少，四種策略的 goodput 差異在 ±2% 內；中負載的 P99 差異在 −13%（10/10/80 的 fifo、firstfit）到 +7%（33/34/33 的 smallest）之間；80/10/10 高負載則完全相同。
+
+**O2：CPU gate 重新檢查（`micro_cpugate` 與 F 組 replay）**
+
+| 測試 | legacy | fifo＋5 ms 重新檢查 | 變化 |
+|---|--:|--:|--:|
+| `micro_cpugate` probe P50（ms） | 2,340 | 2,236 | −4% |
+| `micro_cpugate` probe P99（ms） | 5,865 | 5,770 | −2% |
+| F（gate 開）33/34/33 高負載 P99（ms） | 2,924 | 1,667 | −43% |
+
+微測顯示，請求被 gate 擋住時，等待時間主要由「CPU 使用率何時降到門檻以下」決定，不是「多久檢查一次」。
+所以重新檢查的頻率提高後，延遲只改善 2–4%。F 組 replay 的 −43% 主要來自 fifo 的排隊順序（F-abl 中 fifo 也有 −33%），不是 gate 的重新檢查。
+**結論：gate 本身才是延遲的來源，第 5.5 節「預設關閉 gate」的建議不變。**
+
+### 6.3 O6：動態超額預訂 v2（opt03）
+
+**改了什麼**
+
+v1 只看記憶體使用率的 EWMA，所以在同步尖峰來臨前會把超額比例 r 調高。v2 多加一條規則：
+調高 r 之前，檢查「最近 6 個窗口（30 s）的記憶體峰值 ×（r + 0.25）/ r」是否超過上限的 85%；超過就不調高。
+
+**注意**：85% 這個門檻是看了第 4.6 節正式 Exp06 的峰值資料後選的（r = 1.0 時，同步 0.72、錯開 0.65、低使用 0.21），
+所以這是**用同一組資料調整後再測試（in-sample）**，結果可能偏樂觀。
+
+| 情境 | 版本 | goodput（RPS） | 失敗率 | P99（ms） | OOM 的 run | r 平均 | 被擋下的調高次數 |
+|---|---|--:|--:|--:|--:|--:|--:|
+| 低實際使用 | v1 | 22.2 | 0% | 585 | 0/3 | 1.24 | 0 |
+| | v2 | 22.2 | 0% | 583 | 0/3 | 1.24 | 0 |
+| 錯開尖峰 | v1 | 22.2 | 0% | 785 | 0/3 | 1.46 | 0 |
+| | v2 | 22.2 | 0% | 779 | 0/3 | 1.43 | 4 |
+| 同步尖峰 | v1 | 13.86（各 run：13.9/14.1/9.9） | 37.6%（36.5–55.4%） | 4,989 | **1/3** | 1.25 | 0 |
+| | v2 | 12.71（12.7/12.7/12.7） | 42.7%（42.6–42.9%） | 5,778 | **0/3** | 1.00 | 8–13 |
+
+**分析**
+
+- **同步尖峰下 v2 完全避免 OOM**：記憶體峰值 2,940 MiB vs v1 最高 4,096 MiB（觸頂）。各 run 的結果也非常一致，失敗率差距不到 0.3 個百分點。
+- **代價**：v2 一直把 r 留在 1.0，失敗全部是 admission 回的 503。中位數上 goodput −8%、P99 +16%。
+  但 v1 有一個 run 因 OOM 掉到 9.9 RPS、失敗率 55%；**以平均看兩者幾乎相同**（v1 12.6 vs v2 12.7 RPS）。
+  也就是 v2 把「偶爾崩潰」換成「穩定但保守」。
+- **錯開尖峰**：v2 擋下 4–5 次調高，r 平均從 1.46 降到 1.43，goodput 與 P99 不變。
+- 正式 Exp06 中 v1 在同步尖峰有 2/3 個 run 發生 OOM，這次是 1/3。可見同步尖峰下 v1 是否 OOM 本身就是隨機的，3 次重複只能看出趨勢。
+
+### 6.4 O3／O4／O5：WasmBox 每請求成本（opt02、opt05）
+
+**改了什麼**
+
+- **P6（`WASM_MODULE_CACHE=1`）**：全程式共用一個 wasmtime engine，並依「路徑＋大小＋修改時間」快取已編譯的模組。上游每個請求都重建 engine 並重新 deserialize 模組。
+- **P7（`CGROUP_POOL=1`）**：請求結束時不刪除 threaded cgroup，而是把執行緒移回 container cgroup，再把 cgroup 放回池子（上限 256）；下個請求直接取用。
+- **O5**：主機 cgroup2 以 `favordynmods` 重新掛載（用 `mount(2)` 切換，批次結束時恢復）。
+  核心文件說這個選項能降低搬移執行緒到 cgroup 的成本，代價是 fork／exit 變慢。
+
+每個回應都會帶回各階段耗時：engine、cgroup 建立／釋放、執行、是否命中快取。
+
+**延遲（200 個依序送出的 warm 請求，間隔 100 ms）**
+
+| 變體 | hello P50 / P99（ms） | prime-low P50 / P99（ms） | cgroup 建立 P50 / P99（µs） | cgroup 釋放 P50（µs） | 模組載入 P50（µs） | 執行 P50（µs，hello） |
+|---|--:|--:|--:|--:|--:|--:|
+| base（上游行為） | 2.74 / 4.66 | 5.57 / 7.70 | 325 / 405 | 121 | 162 | 903 |
+| cache（P6） | 2.74 / 3.82 | 5.46 / 6.36 | 334 / 411 | 127 | 7 | 765 |
+| pool（P7） | 2.48 / 3.07 | 5.29 / 5.98 | 165 / 219 | 72 | 152 | 880 |
+| cache_pool（P6＋P7） | **2.27 / 2.88** | **5.15 / 5.80** | 164 / 222 | 70 | 8 | 715 |
+| base_fdm（O5） | 2.77 / 4.02 | 5.64 / 6.51 | 334 / 441 | 121 | 163 | 900 |
+| cache_pool_fdm | 2.30 / 2.87 | 5.20 / 6.35 | 175 / 225 | 70 | 8 | 721 |
+
+**CPU quota 是否仍生效（prime-high 執行時間中位數，ms）**
+
+| 變體 | 250m | 500m | 1000m |
+|---|--:|--:|--:|
+| base | 1,368 | 674 | 351 |
+| pool | 1,325 | 650 | 351 |
+| cache_pool | 1,352 | 652 | 351 |
+| cache_pool_fdm | 1,323 | 648 | 351 |
+
+**吞吐量（Exp03 協定，F 組，4 核／4 GiB）**
+
+| 負載 | base goodput（RPS） | 其他 5 種變體 | P99 變化 |
+|---|--:|---|---|
+| cpu 100 RPS | 49.3 | 49.2–49.4 | −1% ～ 0% |
+| mixed 100 RPS | 100.0 | 100.0 | 0% ～ +1% |
+| mixed 200 RPS | 122.2 | 117.8–124.4（−4% ～ +2%） | +2% ～ +9% |
+
+**分析**
+
+- **P6 模組快取**：模組載入從 162 µs 降到 7 µs，快取命中率 100%。執行時間也降 15%（903 → 765 µs），推測是共用 engine 後少了初始化成本。
+  不過 hello 的 P50 不變，只有 P99 −18%，因為在新核心上整個請求只有約 2.7 ms，載入本來就只佔一小部分。
+- **P7 cgroup 重用**：建立與釋放 cgroup 的時間都約減半，hello P50 −10%、P99 −34%。
+  quota 測試顯示 250m／500m／1000m 的執行時間與 base 相差 < 4%，**重用 cgroup 不會破壞 CPU 隔離**。
+- **P6＋P7 合起來**：hello P50 −17%、P99 −38%；prime-low P50 −8%、P99 −25%。
+- **吞吐量沒有改善**：在 CPU 已經飽和的負載下，瓶頸是函式本身的 CPU 時間，每請求省下的約 0.5 ms 無關緊要。
+  mixed 200 RPS 的 ±4% goodput 與最多 +9% P99 都落在 run 間的變異範圍內，看不出一致的方向。
+- **O5 favordynmods：依序請求下沒有效果**（並行負載下的結果見下方 opt05）。base_fdm 與 base 的 P50、cgroup 建立／釋放、執行時間都相差 < 3%，cache_pool_fdm 與 cache_pool 也是。
+  base_fdm 的 P99 比 base 低 14–15%，但 P99 本身在 run 之間變異很大（base hello 三次為 3.9／5.0／4.7 ms，base_fdm 為 4.0／3.7／4.0 ms），
+  而且負責的 cgroup 建立時間並沒有變短，所以不視為 favordynmods 的效果。
+  （掛載狀態在每個 run 開始前都有檢查並寫入 metadata，36 個延遲 run 全部符合。）
+  **這更正了試跑時的說法**：試跑時看到「P50 6.7 → 2.6 ms」，但那次 base 與 fdm 是在不同時間、各只跑一次；
+  正式批次交錯執行、每組 3 次後，依序請求下 fdm 沒有可量測的差異。O5 也沒有量到 fork／exit 變慢造成的吞吐量損失。
+
+**opt05：在 Exp07 的並行負載下重新檢查（21 個 run，全部有效）**
+
+opt02 量到的 cgroup 建立成本（約 0.33 ms）遠低於第 4.7 節 Exp07 推估的約 11 ms P99。兩者之間核心從 1013 更新到 1017，
+WasmBox 映像也重新建置過，所以先要排除這兩個因素。opt05 在目前核心上重跑 Exp07 的情境 II（無 cgroup）與 III（每請求 cgroup），
+A = 0%，兩個 app 在同一個 WasmBox 內各以 20 RPS 持續送出。指標與 Exp07 相同（app B 的延遲），每種情況 3 次：
+
+| 情況 | 核心 | B 的 P50（ms） | B 的 P99（ms） | cgroup 建立 P50 / P99（µs） |
+|---|---|--:|--:|--:|
+| 正式 Exp07 III（正式映像） | 1013 | 9.66 | 17.93 | – |
+| III，正式映像 | 1017 | 9.56 | 17.88 | – |
+| III，opt 映像（P6/P7 關閉） | 1017 | 9.63 | 17.94 | 4,079 / 12,246 |
+| III，opt 映像＋P6/P7 | 1017 | 8.88 | 15.45 | 3,900 / 9,664 |
+| III，opt 映像＋favordynmods | 1017 | 5.68 | 7.04 | 293 / 385 |
+| III，opt 映像＋P6/P7＋favordynmods | 1017 | **5.16** | **6.30** | **141 / 193** |
+| II（無 cgroup），正式映像 | 1017 | 5.21 | 6.85 | – |
+| 正式 Exp07 II | 1013 | 5.27 | 6.70 | – |
+
+（`results/csv/opt05_kernel_recheck_{runs,summary}.csv`，產生腳本 `scripts/analyze_opt05.py`。
+favordynmods 的情況在每個 run 開始前檢查掛載狀態，批次結束後恢復預設。）
+
+**分析**
+
+- **核心更新與映像重建都不是原因**：在新核心上，正式映像與 opt 映像都重現了正式 Exp07 的數字（III 的 P99 17.9 ms，II 約 6.8 ms，相差 < 3%）。
+- **差別在負載型態**：依序送出、彼此間隔 100 ms 的請求，把執行緒搬進 cgroup 只要約 0.33 ms；
+  兩個 app 並行持續送出時，同一步驟要 4.1 ms（P50）、12 ms（P99）。原因是並行時多個執行緒同時搬移 cgroup，
+  要競爭核心的 cgroup 執行緒群組鎖；沒有 favordynmods 時，每次取得這個鎖都要等一次 RCU 同步。
+- **favordynmods 在並行負載下效果很大**：單獨開啟時，cgroup 建立 P50 從 4,079 µs 降到 293 µs（−93%），
+  B 的 P99 從 17.9 ms 降到 7.0 ms（−61%）。再加上 P6/P7 後，B 的 P50／P99 為 5.16／6.30 ms，
+  **與完全不用 cgroup 的情境 II（5.21／6.85 ms）相同**。也就是說，在這個條件下，每請求 cgroup 的延遲成本幾乎完全消失，
+  而 opt02 的 quota 測試已確認 CPU 隔離仍然生效。
+- **P6/P7 單獨使用時幫助有限**：P99 −14%。cgroup 池省掉的是建立與刪除目錄，但並行時主要成本在「搬移執行緒」，池無法省掉這一步。
+- **這更正了 opt02 對 O5 的結論**：opt02 只在依序請求下測試，所以看不到效果；favordynmods 的價值只在並行負載下才顯現。
+  它的已知代價（fork／exit 變慢）在 opt02 的吞吐量測試中沒有量到損失；但它是整台主機的 cgroup 設定，會影響同節點上所有 Pod，
+  啟用前應在實際工作負載上驗證。
+- 第 4.7 節「每請求 cgroup 的 P99 成本約 11 ms」在當時的條件下仍然正確（新核心上也重現）；報告已加註這個成本可以用主機設定消除。
+
+### 6.5 O7：共享組 S 的設定（opt04，原版 Knative）
+
+**改了什麼**
+
+第 4.3 節發現 S 在過載時崩潰，是因為 queue-proxy sidecar（64 MiB 上限）緩衝太多請求而被 OOM kill。opt04 測兩種設定：
+
+- **qp256_cc0**：sidecar 記憶體上限提高到 256 MiB，仍不限並行。
+- **qp64_cc8**：sidecar 維持 64 MiB，但限制每個 Pod 最多 8 個並行請求（containerConcurrency = 8）。
+
+| 負載 | 設定 | goodput（RPS） | 失敗率 | P99（ms） | sidecar 重啟 | 使用者 container 重啟 | 正式 Exp03 F（參考） |
+|---|---|--:|--:|--:|--:|--:|--:|
+| cpu 100 | qp64_cc0（原設定） | 5.98 | 94.0% | 26,438 | 4 | 0 | 49.1 RPS |
+| | qp256_cc0 | 20.27 | 79.7% | 30,123 | 0 | 0 | |
+| | qp64_cc8 | **25.71** | 74.3% | 30,386 | 0 | 0 | |
+| cpu 500 | qp64_cc0 | 1.70 | 99.7% | 3,700 | 4 | 0 | 50.6 RPS |
+| | qp256_cc0 | 13.20 | 97.4% | 30,498 | 0 | 0 | |
+| | qp64_cc8 | **19.77** | 96.0% | 30,750 | 0 | 0 | |
+| mixed 200 | qp64_cc0 | 6.89 | 96.6% | 12,062 | 4 | 0 | 117.1 RPS |
+| | qp256_cc0 | 72.95 | 63.5% | 29,715 | 0 | **3** | |
+| | qp64_cc8 | **129.53** | 35.2% | 28,497 | 0 | 0 | |
+| mixed 500 | qp64_cc0 | 1.87 | 99.6% | 12,264 | 4 | 0 | 130.1 RPS |
+| | qp256_cc0 | 55.29 | 88.9% | 29,374 | 0 | **3** | |
+| | qp64_cc8 | **131.41** | 73.7% | 28,470 | 0 | 0 | |
+
+**分析**
+
+- **原設定下 S 的崩潰主要是設定造成的**。只要限制並行數（cc = 8），mixed 200 RPS 的 goodput 就從 6.9 提高到 130 RPS（約 19 倍），
+  sidecar 不再重啟，CPU 使用率從接近 0 回到 3.9 核。這時 S 與 Wasabi F（117–130 RPS）相當，甚至略高。
+- **只加大 sidecar 記憶體不夠**：sidecar 不再 OOM，但沒有並行上限時，過多請求會同時進入 WasmBox，
+  在 mixed 負載下改成使用者 container 被 OOM kill（每 run 重啟 3 次）。
+- **在 CPU 密集負載下 F 仍明顯較好**（cpu 100 RPS：F 49 vs S cc8 26 RPS）。F 依每請求的 CPU／記憶體宣告做 admission，
+  比單純「最多 8 個並行」更貼近實際可用的資源。
+- P99 變高（例如 12 s → 28 s）是**存活者偏差**：原設定下大部分請求很快就失敗，成功的只有少數；限制並行後大量請求在佇列中等待後成功。
+- **這更正了第 4.3 節的解讀**：「S 在過載時崩潰」不能當作「共享 runtime 本身不可行」的證據。
+  Wasabi 的 resource-aware admission 相對於**設定得當的** count-based 上限，主要優勢在異質與 CPU 密集負載下的安全與效率，而不是能不能運作。
+
+### 6.6 小結
+
+| 改動 | 好處 | 代價／風險 | 建議 |
+|---|---|---|---|
+| O1 firstfit | P99 −28%，小請求維持快速，大請求最多被插隊 2 s | 大請求等待比 fifo 長 | **建議作為預設** |
+| O1 fifo | 大請求等待最短、最公平 | 小請求延遲約 40–100 倍 | 只用在大小相近的負載 |
+| O1 smallest | 小請求最快 | 記憶體密集時失敗率 +3 個百分點 | 不建議 |
+| O2 gate 重新檢查 | 延遲 −2～4% | 每 5 ms 一個 timer | 影響小；應直接關閉 gate |
+| O3＋O4 快取＋cgroup 重用 | 依序請求 P99 −25～38%；並行時 −14%；quota 正確 | 記憶體多佔一份已編譯模組；cgroup 池上限 256 | 建議開啟 |
+| O5 favordynmods | 並行負載下 P99 −61%，與 O3＋O4 合用時消除每請求 cgroup 的延遲成本 | 改動整台主機的 cgroup 設定；fork／exit 變慢（本實驗未量到損失） | **建議在專用節點上開啟**，先在實際負載驗證 |
+| O6 v2 預估峰值防護 | 同步尖峰不 OOM、結果穩定 | 不再調高 r、門檻為 in-sample | 可用，需以其他資料驗證門檻 |
+| O7 S 設定 cc = 8 | 過載 goodput +4～70 倍 | 需事先選定並行數 | 共享 Pod 必須設定並行上限 |
+
+---
+
+## 7. 結果有效性檢查
+
+1. **全部 626 個正式 run 與 297 個優化 run 有效**：validity 由 runner 依預先定義的規則判定（Pod UID、restart、殘留資源、client lag/drop、守恆）；
+   優化實驗另外檢查排隊策略（opt01）與主機 `favordynmods` 掛載狀態（opt02、opt05）是否與 case 設定相符。
    中途發現問題的 run 以 `--rerun` 重測，舊資料保留為 `*.attempt-<ts>`，不刪除。
 2. **client 端錯誤為 0**：修正 fd 限制後，對所有 requests.csv 掃描 `ClientConnectorError`，8 項實驗皆為 0。
 3. **smoke 驗證**：stock 14/14、fork 11/11 項檢查通過，包括同一 Pod 服務多個模組、threaded cgroup 建立、header 控制 quota 生效
@@ -656,11 +967,11 @@ K11 是在批次執行中發現的：我們自己的 F1 測試因為 capacity �
 
 ---
 
-## 7. 限制與差異
+## 8. 限制與差異
 
 - **queue-proxy sidecar 記憶體上限（重要）**：為了把 sidecar 計入預算，Exp02/03/04/05/07 將 queue-proxy limit 設為 64 MiB（Exp01 為 128 MiB）。
   在過載且無並行上限時（Exp03 S；N/W ≥ 200 RPS），queue-proxy 會因緩衝請求而被 OOM kill，**S 在 Exp03 過載時的崩潰程度受此設定影響**。
-  建議後續以較大的 sidecar limit 重跑 Exp03 S 的過載點作為敏感度分析。
+  第 6.5 節的 opt04 已做這個敏感度分析：sidecar 加大到 256 MiB 可消除 sidecar OOM，限制並行數為 8 則讓 S 的過載 goodput 接近 F。
 - **單節點**：client 與 server 同機（以 reserved CPU + taskset 隔離 CPU，但共用記憶體頻寬與 LLC）；每 run 記錄 generator lag 與 drop。
 - **swap**：論文允許 multiplexer 使用 swap 作為記憶體超額配置的安全閥（論文 §3.3）；本專題依 Kubernetes 慣例關閉 swap（`scripts/setup_cluster.sh`：`swapoff -a`），因此 Exp06 同步尖峰直接造成 OOM kill。
 - **網路與儲存**：論文使用 Istio、IPVS least-connections 與 Ceph；本專題使用 Kourier、預設 kube-proxy 與本機 PV。
@@ -675,7 +986,7 @@ K11 是在批次執行中發現的：我們自己的 F1 測試因為 capacity �
 
 ---
 
-## 8. 結論
+## 9. 結論
 
 在本專題的單節點環境中，Wasabi「共享外層 Container + Wasm 內層」的設計：
 
@@ -684,16 +995,22 @@ K11 是在批次執行中發現的：我們自己的 F1 測試因為 capacity �
 - **冷啟動收益存在，但 pinned 實作沒有吃到全部好處**：新模組在 warm box 中約 12 ms（vs Pod 冷啟動 1–1.5 s），
   但缺少模組快取與每請求 cgroup 成本，讓 warm 延遲比 native 高約 6 倍。
 - **resource-aware admission 的價值在於安全**：它把異質負載下的 OOM 與過載崩潰轉為可預期的 503，是共享 runtime 的必要條件；
-  CPU gate 與 FIFO 喚醒則是目前實作的弱點（含新發現的 K11）。
+  不過設定得當的 count-based 並行上限（opt04 的 cc = 8）在 mixed 負載下也能達到相近的 goodput，F 的優勢主要在 CPU 密集與異質負載。
+  CPU gate 與等待佇列的喚醒/排程方式是目前實作的弱點（含新發現的 K11）；改用 `firstfit` 排程（第 6 章）可在不降低 goodput 的情況下把高負載 P99 降低約 28%。
 - **超額預訂與共享的收益取決於負載相關性**：尖峰不同步（真實 trace）時節省約 72%；尖峰同步時，任何超額預訂都會帶來 OOM 風險。
+  以預估峰值擋下調高的動態策略 v2 可避免 OOM，但等於放棄同步情境下的超額預訂。
+- **每請求 cgroup 的成本可以消除**：它主要來自並行時的核心鎖競爭，開啟 `favordynmods` 並重用 cgroup 後，延遲與不用 cgroup 相同，CPU 隔離仍然生效（第 6.4 節）。
+- **優化要在對的負載下、用同批對照驗證**：`favordynmods` 在依序請求下看不出效果，在並行負載下才顯現；試跑時單次量到的大幅改善也沒能在依序請求下重現。
 
 ---
 
-## 9. 重現與資料位置
+## 10. 重現與資料位置
 
 - 操作手冊：`docs/runbook.md`；統一介面 `make preflight / build / smoke / exp01…exp08 / analyze / report`，`make all-stock`、`make all-fork`。
+- 優化實驗：`make opt01…opt04 / analyze-opt`、`scripts/oci/opt_batch.sh`（整批）、`experiments/opt05_kernel_recheck/run.py` 與 `scripts/analyze_opt05.py`；
+  新 patch：`patches/fork/0003-F3-*`、`patches/wasmbox/0005-P6-P7-*`；主機設定切換：`scripts/cgroup_favordynmods.sh`。
 - 原始資料：`results/raw/<exp>/<case>/<run>/`（約 9 GB，保存在實驗 VM 的 boot volume；本機保留每個 run 的 metadata 與摘要）。
-- 彙整資料：`results/csv/`（39 個 CSV + `run_failure_diagnosis.csv`）；圖表：`results/figures/<exp>/`；自動摘要：`docs/results_summary.md`。
+- 彙整資料：`results/csv/`（39 個 CSV + `run_failure_diagnosis.csv` + 優化實驗的 `opt0*.csv`）；圖表：`results/figures/<exp>/`；自動摘要：`docs/results_summary.md`。
 - 環境：`docs/environment.md`、`results/environment.txt`；版本：`docs/versions.lock`；偏差紀錄：`docs/blockers.md`（B1、D1–D8）。
 - 上游分析與 patch：`docs/upstream_analysis.md`、`patches/wasmbox/`、`patches/fork/`。
-- VM 執行日誌：`results/vm_logs/`（allstock、fixstock2、allfork、allfork2 等批次）。
+- VM 執行日誌：`results/vm_logs/`（allstock、fixstock2、allfork、allfork2 等批次）；優化批次的日誌（`optbatch.log`、`opt05*.log`）保存在 VM 的 `~/w/logs/`。

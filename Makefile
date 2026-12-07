@@ -67,6 +67,19 @@ all-stock: knative-stock smoke
 all-fork: knative-fork smoke
 	for e in 01 02 03 04 05 06 07 08; do $(MAKE) exp$$e ARGS="--flavor fork $(ARGS)" || true; done
 
+opt01:                ## optimisation: admission scheduling policies (F3) + CPU-gate recheck (fork)
+	$(RUNEXP) experiments/opt01_admission/run.py $(ARGS)
+opt02:                ## optimisation: WasmBox module cache (P6) / cgroup pool (P7) (fork)
+	$(RUNEXP) experiments/opt02_wasmbox/run.py $(ARGS)
+opt03:                ## optimisation: dynamic overbooking v2 (fork)
+	$(RUNEXP) experiments/opt03_overbooking/run.py $(ARGS)
+opt04:                ## optimisation: S sidecar memory / containerConcurrency under overload (stock)
+	$(RUNEXP) experiments/opt04_s_overload/run.py $(ARGS)
+wasmbox-opt-image:
+	bash scripts/build_wasmbox_opt.sh
+analyze-opt:
+	$(PY) scripts/analyze_opt.py
+
 dry-run:
 	for e in 01 02 03 04 05 06 07 08; do $(MAKE) -s exp$$e ARGS=--dry-run RUNEXP=$(PY); done
 

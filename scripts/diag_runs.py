@@ -4,7 +4,7 @@ from pathlib import Path
 import yaml
 root = Path(sys.argv[1]); out = sys.argv[2]
 rows = []
-for meta in sorted(root.glob("exp0*/*/r[0-9][0-9]/metadata.json")):
+for meta in sorted(root.glob("[eo][xp][pt]0*/*/r[0-9][0-9]/metadata.json")):
     rd = meta.parent
     m = json.load(open(meta))
     errs = collections.Counter(); n = 0

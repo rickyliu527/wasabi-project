@@ -20,7 +20,7 @@ git -C "$SRC" diff --cached > "$ROOT/results/raw/setup/fork-applied.diff"
 # UNPATCHED pinned commit as well (docs/upstream_analysis.md K10) — run and logged, but not a gate.
 # K11: an oversized waiter swallows the single wake-up token and starves fitting waiters (upstream
 # semaphore) — deterministic repro test, expected to fail, logged, not a gate.
-GATE='^(TestResourceBreaker(NoOverAdmissionUnderCapacityChanges|LowerThenRaiseCapacity|QueueDepthAccessor|InvalidConstructor|ReserveOverload|UpdateConcurrency)|TestResourceSemaphore.*|TestBreaker.*|TestSemaphore.*|TestHandlerBreaker.*)$'
+GATE='^(TestResourceBreaker(NoOverAdmissionUnderCapacityChanges|LowerThenRaiseCapacity|QueueDepthAccessor|InvalidConstructor|ReserveOverload|UpdateConcurrency)|TestResourceSemaphore.*|TestBreaker.*|TestSemaphore.*|TestHandlerBreaker.*|TestF3.*)$'
 KNOWN_BAD='^TestResourceBreaker(OverloadMixed|Overload|Queueing|NoOverload|Cancel|K11OversizedWaiterStarvesFittingWaiter)$'
 ( cd "$SRC" && run go test ./pkg/queue/ -run "$GATE" -count=1 -timeout 300s ) || die "fork queue tests failed"
 ( cd "$SRC" && run go test ./pkg/queue/ -run "$KNOWN_BAD" -count=1 -timeout 120s ) || log "known upstream test defects reproduced (K10/K11), not a gate"
