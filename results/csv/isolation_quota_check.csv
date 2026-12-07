@@ -1,0 +1,46 @@
+case,run_id,snapshots,cgroup_types,cpu_max_values,nonempty_thread_lists
+III__A000,r01,38,"{""threaded"": 37, ""ERR:No such file or directory"": 1}","{""100000 100000"": 36, ""ERR:No such device"": 1, ""ERR:No such file or directory"": 1}",20
+III__A000,r02,40,"{""threaded"": 39, ""ERR:No such file or directory"": 1}","{""100000 100000"": 39, ""ERR:No such file or directory"": 1}",19
+III__A000,r03,45,"{""threaded"": 42, ""ERR:No such file or directory"": 3}","{""100000 100000"": 42, ""ERR:No such file or directory"": 3}",20
+III__A050,r01,122,"{""threaded"": 122}","{""100000 100000"": 122}",103
+III__A050,r02,127,"{""threaded"": 125, ""ERR:No such file or directory"": 2}","{""100000 100000"": 125, ""ERR:No such file or directory"": 2}",104
+III__A050,r03,131,"{""threaded"": 128, ""ERR:No such file or directory"": 3}","{""100000 100000"": 128, ""ERR:No such file or directory"": 3}",102
+III__A100,r01,160,"{""threaded"": 160}","{""100000 100000"": 160}",133
+III__A100,r02,161,"{""threaded"": 157, ""ERR:No such file or directory"": 3, ""ERR:No such device"": 1}","{""100000 100000"": 157, ""ERR:No such file or directory"": 4}",133
+III__A100,r03,156,"{""threaded"": 154, ""ERR:No such file or directory"": 2}","{""100000 100000"": 154, ""ERR:No such file or directory"": 2}",134
+III__A200,r01,286,"{""threaded"": 284, ""ERR:No such file or directory"": 2}","{""100000 100000"": 284, ""ERR:No such file or directory"": 2}",266
+III__A200,r02,278,"{""threaded"": 275, ""ERR:No such file or directory"": 3}","{""100000 100000"": 275, ""ERR:No such file or directory"": 3}",259
+III__A200,r03,279,"{""threaded"": 278, ""ERR:No such file or directory"": 1}","{""100000 100000"": 276, ""ERR:No such file or directory"": 3}",259
+II__A000,r01,0,{},{},0
+II__A000,r02,0,{},{},0
+II__A000,r03,0,{},{},0
+II__A050,r01,0,{},{},0
+II__A050,r02,0,{},{},0
+II__A050,r03,0,{},{},0
+II__A100,r01,0,{},{},0
+II__A100,r02,0,{},{},0
+II__A100,r03,0,{},{},0
+II__A200,r01,0,{},{},0
+II__A200,r02,0,{},{},0
+II__A200,r03,0,{},{},0
+IV__A000,r01,34,"{""threaded"": 33, ""ERR:No such file or directory"": 1}","{""100000 100000"": 33, ""ERR:No such file or directory"": 1}",15
+IV__A000,r02,42,"{""threaded"": 39, ""ERR:No such file or directory"": 3}","{""100000 100000"": 39, ""ERR:No such file or directory"": 3}",12
+IV__A000,r03,44,"{""threaded"": 42, ""ERR:No such file or directory"": 2}","{""100000 100000"": 41, ""ERR:No such file or directory"": 3}",22
+IV__A050,r01,130,"{""threaded"": 128, ""ERR:No such file or directory"": 2}","{""100000 100000"": 128, ""ERR:No such file or directory"": 2}",101
+IV__A050,r02,134,"{""threaded"": 133, ""ERR:No such file or directory"": 1}","{""100000 100000"": 132, ""ERR:No such file or directory"": 2}",110
+IV__A050,r03,126,"{""threaded"": 124, ""ERR:No such file or directory"": 2}","{""100000 100000"": 124, ""ERR:No such file or directory"": 2}",98
+IV__A100,r01,158,"{""threaded"": 155, ""ERR:No such file or directory"": 3}","{""100000 100000"": 155, ""ERR:No such file or directory"": 3}",139
+IV__A100,r02,163,"{""threaded"": 162, ""ERR:No such file or directory"": 1}","{""100000 100000"": 161, ""ERR:No such file or directory"": 2}",140
+IV__A100,r03,165,"{""threaded"": 164, ""ERR:No such file or directory"": 1}","{""100000 100000"": 164, ""ERR:No such file or directory"": 1}",133
+IV__A200,r01,292,"{""threaded"": 288, ""ERR:No such file or directory"": 4}","{""100000 100000"": 287, ""ERR:No such file or directory"": 5}",258
+IV__A200,r02,289,"{""threaded"": 288, ""ERR:No such file or directory"": 1}","{""100000 100000"": 287, ""ERR:No such file or directory"": 2}",262
+IV__A200,r03,287,"{""threaded"": 281, ""ERR:No such file or directory"": 6}","{""100000 100000"": 280, ""ERR:No such file or directory"": 7}",257
+I__A000,r01,39,"{""threaded"": 37, ""ERR:No such file or directory"": 2}","{""100000 100000"": 37, ""ERR:No such file or directory"": 2}",15
+I__A000,r02,40,"{""threaded"": 37, ""ERR:No such file or directory"": 2, ""ERR:No such device"": 1}","{""100000 100000"": 37, ""ERR:No such file or directory"": 3}",17
+I__A000,r03,41,"{""threaded"": 35, ""ERR:No such file or directory"": 5, ""ERR:No such device"": 1}","{""100000 100000"": 34, ""ERR:No such file or directory"": 7}",15
+quota_microbench__S,r01,30,"{""threaded"": 30}","{""25000 100000"": 15, ""50000 100000"": 10, ""100000 100000"": 5}",29
+quota_microbench__S,r02,29,"{""threaded"": 29}","{""25000 100000"": 15, ""50000 100000"": 9, ""100000 100000"": 5}",28
+quota_microbench__S,r03,29,"{""threaded"": 29}","{""25000 100000"": 15, ""50000 100000"": 9, ""100000 100000"": 5}",28
+quota_microbench_nocg__S,r01,0,{},{},0
+quota_microbench_nocg__S,r02,0,{},{},0
+quota_microbench_nocg__S,r03,0,{},{},0

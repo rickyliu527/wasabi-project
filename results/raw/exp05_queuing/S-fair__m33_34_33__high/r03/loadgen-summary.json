@@ -1,0 +1,12 @@
+{
+  "t0_unix": 1796396040.4140475,
+  "offered": 1920,
+  "sent": 1920,
+  "dropped": 0,
+  "completed": 1391,
+  "failed_transport_or_timeout": 529,
+  "http_errors": 1387,
+  "correct": 4,
+  "conservation_ok": true,
+  "max_send_lag_ms": 3.298
+}

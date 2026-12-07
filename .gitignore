@@ -1,0 +1,11 @@
+build/
+.venv/
+__pycache__/
+*.pyc
+workloads/target/
+data/azure2019/extracted/
+data/azure2019/*.tar.xz
+deployment/knative-installed/
+.tools/
+deployment/oci-state.env
+.pytest_cache/

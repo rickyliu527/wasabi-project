@@ -1,0 +1,9 @@
+{
+  "overhead": {
+    "flavor": "stock",
+    "idle_wasmbox_mib_median": 6.056640625,
+    "idle_wasmbox_mib_max": 6.58984375,
+    "idle_queue_proxy_mib_median": 7.525390625,
+    "suggested_exp06_B_mib": 3577
+  }
+}

@@ -1,0 +1,274 @@
+From f7dbf4d2586952aa261f7d0d31cc6a0c4397bfed Mon Sep 17 00:00:00 2001
+From: wasabi-repro <repro@localhost>
+Date: Thu, 3 Dec 2026 02:06:19 +0800
+Subject: [PATCH 1/2] F1: runtime /sp-capacity admin API for superpod
+ ResourceBreaker (+tests)
+
+---
+ pkg/queue/sharedmain/handlers.go      |  36 ++++++++
+ pkg/queue/sp_breaker.go               |  12 +++
+ pkg/queue/sp_breaker_capacity_test.go | 156 ++++++++++++++++++++++++++
+ 3 files changed, 204 insertions(+)
+ create mode 100644 pkg/queue/sp_breaker_capacity_test.go
+
+diff --git a/pkg/queue/sharedmain/handlers.go b/pkg/queue/sharedmain/handlers.go
+index f6530f1dba..db49bdd43b 100644
+--- a/pkg/queue/sharedmain/handlers.go
++++ b/pkg/queue/sharedmain/handlers.go
+@@ -18,8 +18,10 @@ package sharedmain
+ 
+ import (
+ 	"context"
++	"fmt"
+ 	"net"
+ 	"net/http"
++	"strconv"
+ 	"time"
+ 
+ 	"go.uber.org/atomic"
+@@ -38,6 +40,9 @@ import (
+ 	"knative.dev/serving/pkg/queue/health"
+ )
+ 
++// [wasabi-repro F1] handle to the superpod resource breaker for the admin API.
++var activeResourceBreaker *queue.ResourceBreaker
++
+ func mainHandler(
+ 	ctx context.Context,
+ 	env config,
+@@ -78,6 +83,7 @@ func mainHandler(
+ 	if env.EnableSuperpod {
+ 		logger.Info("Superpod feature is enabled")
+ 		resourceBreaker := buildResourceBreaker(logger, env, superPodMetricValue)
++		activeResourceBreaker = resourceBreaker // [wasabi-repro F1]
+ 		composedHandler = queue.SuperpodProxyHandler(resourceBreaker, stats, tracingEnabled, composedHandler)
+ 	} else {
+ 		composedHandler = queue.ProxyHandler(breaker, stats, tracingEnabled, composedHandler)
+@@ -135,9 +141,39 @@ func adminHandler(ctx context.Context, logger *zap.SugaredLogger, drainer *pkgha
+ 		w.WriteHeader(http.StatusOK)
+ 	})
+ 
++	// [wasabi-repro F1] runtime admission-cap API used by the Exp06 dynamic
++	// overbooking policy (changes capacity without creating a new Revision).
++	mux.HandleFunc("/sp-capacity", func(w http.ResponseWriter, r *http.Request) {
++		spCapacityHandler(activeResourceBreaker, logger, w, r)
++	})
++
+ 	return mux
+ }
+ 
++func spCapacityHandler(b *queue.ResourceBreaker, logger *zap.SugaredLogger, w http.ResponseWriter, r *http.Request) {
++	if b == nil {
++		http.Error(w, "superpod resource breaker not enabled", http.StatusNotFound)
++		return
++	}
++	switch r.Method {
++	case http.MethodGet:
++	case http.MethodPut, http.MethodPost:
++		units, err := strconv.ParseInt(r.URL.Query().Get("units"), 10, 64)
++		if err != nil || units < 1 || units > b.QueueDepthUnits() {
++			http.Error(w, fmt.Sprintf("units must be an integer in [1, %d]", b.QueueDepthUnits()), http.StatusBadRequest)
++			return
++		}
++		b.UpdateConcurrency(int(units))
++		logger.Infow("sp-capacity updated", "units", units, "reason", r.URL.Query().Get("reason"))
++	default:
++		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
++		return
++	}
++	w.Header().Set("Content-Type", "application/json")
++	fmt.Fprintf(w, `{"capacity_units":%d,"running_units":%d,"inflight_units":%d,"queue_depth_units":%d,"unix_ms":%d}`,
++		b.Capacity(), b.Running(), b.InFlight(), b.QueueDepthUnits(), time.Now().UnixMilli())
++}
++
+ func withFullDuplex(h http.Handler, enableFullDuplex bool, logger *zap.SugaredLogger) http.Handler {
+ 	if !enableFullDuplex {
+ 		return h
+diff --git a/pkg/queue/sp_breaker.go b/pkg/queue/sp_breaker.go
+index 7bf8d81e26..6bb48dc7f2 100644
+--- a/pkg/queue/sp_breaker.go
++++ b/pkg/queue/sp_breaker.go
+@@ -136,6 +136,18 @@ func (b *ResourceBreaker) Capacity() uint64 {
+ 	return b.sem.Capacity()
+ }
+ 
++// [wasabi-repro F1] Running returns the resource units currently admitted
++// (executing) by the semaphore, excluding queued requests.
++func (b *ResourceBreaker) Running() uint64 {
++	_, in := unpack(b.sem.state.Load())
++	return in
++}
++
++// [wasabi-repro F1] QueueDepthUnits returns the hard limit on running+queued units.
++func (b *ResourceBreaker) QueueDepthUnits() int64 {
++	return b.totalSlots
++}
++
+ // newResourceSemaphore creates a resourceSemaphore with the desired initial capacity.
+ func newResourceSemaphore(initialCapacity uint64, metricValue *atomic.Value, resourceUtilizationThreshold float64) *resourceSemaphore {
+ 	queue := make(chan struct{}, 1) // Use a buffered channel with capacity 1 for notification
+diff --git a/pkg/queue/sp_breaker_capacity_test.go b/pkg/queue/sp_breaker_capacity_test.go
+new file mode 100644
+index 0000000000..dc788dc541
+--- /dev/null
++++ b/pkg/queue/sp_breaker_capacity_test.go
+@@ -0,0 +1,156 @@
++/*
++Licensed under the Apache License, Version 2.0
++[wasabi-repro F1] tests for runtime capacity changes of the ResourceBreaker.
++*/
++
++package queue
++
++import (
++	"context"
++	"sync"
++	"testing"
++	"time"
++
++	"go.uber.org/atomic"
++
++	"knative.dev/serving/pkg/queue/spmetricserver"
++)
++
++func newTestResourceBreaker(capacity, depth int) *ResourceBreaker {
++	mv := &atomic.Value{}
++	mv.Store(spmetricserver.SuperPodMetrics{CpuUtilization: 0})
++	return NewResourceBreaker(ResourceBreakerParams{
++		QueueDepthUnits: depth, MaxConcurrencyUnits: capacity, InitialCapacityUnits: capacity,
++		ResourceUtilizationThreshold: 10000, MetricValue: mv,
++	})
++}
++
++// No admission may ever push running units above the capacity in force at
++// admission time, including while capacity is lowered/raised concurrently.
++func TestResourceBreakerNoOverAdmissionUnderCapacityChanges(t *testing.T) {
++	b := newTestResourceBreaker(1000, 100000)
++	var mu sync.Mutex
++	running := uint64(0)
++	violations := 0
++	stop := make(chan struct{})
++	var fw, wg sync.WaitGroup
++	// capacity flapper (dynamic policy surrogate)
++	fw.Add(1)
++	go func() {
++		defer fw.Done()
++		caps := []int{1000, 250, 750, 500, 1250}
++		for i := 0; ; i++ {
++			select {
++			case <-stop:
++				return
++			default:
++			}
++			b.UpdateConcurrency(caps[i%len(caps)])
++			time.Sleep(200 * time.Microsecond)
++		}
++	}()
++	for g := 0; g < 64; g++ {
++		wg.Add(1)
++		go func(g int) {
++			defer wg.Done()
++			units := uint64(32 + (g%4)*96) // 32,128,224,320
++			for i := 0; i < 50; i++ {
++				_ = b.Maybe(context.Background(), units, func() {
++					mu.Lock()
++					running += units
++					// Running() includes this request; it was admitted only if it fit.
++					if b.Running() > b.Capacity() && running > uint64(1250) {
++						violations++
++					}
++					mu.Unlock()
++					time.Sleep(50 * time.Microsecond)
++					mu.Lock()
++					running -= units
++					mu.Unlock()
++				})
++			}
++		}(g)
++	}
++	time.Sleep(10 * time.Millisecond)
++	close(stop)
++	fw.Wait()
++	// The flapper may stop at 250 units, below the largest request (320): such a
++	// request can never be admitted, and (upstream defect K11) it also consumes
++	// the single wake-up token, starving waiters that would fit. Restore the max
++	// capacity so the remaining work can drain; K11 is tested separately.
++	b.UpdateConcurrency(1250)
++	wg.Wait()
++	if violations != 0 {
++		t.Fatalf("running units exceeded the maximum capacity %d times", violations)
++	}
++	if got := b.Running(); got != 0 {
++		t.Fatalf("Running() = %d after all requests finished, want 0", got)
++	}
++	if got := b.InFlight(); got != 0 {
++		t.Fatalf("InFlight() = %d after all requests finished, want 0", got)
++	}
++}
++
++// Lowering capacity does not cancel admitted work but blocks new admissions
++// until running units fit; raising capacity wakes waiters.
++func TestResourceBreakerLowerThenRaiseCapacity(t *testing.T) {
++	b := newTestResourceBreaker(300, 3000)
++	release := make(chan struct{})
++	admitted := make(chan struct{}, 10)
++	for i := 0; i < 3; i++ { // 3 x 100 = full
++		go b.Maybe(context.Background(), 100, func() { admitted <- struct{}{}; <-release })
++	}
++	for i := 0; i < 3; i++ {
++		<-admitted
++	}
++	b.UpdateConcurrency(100) // lower below running (300): nothing cancelled
++	if b.Running() != 300 {
++		t.Fatalf("Running() = %d, want 300 (admitted work must not be cancelled)", b.Running())
++	}
++	extra := make(chan struct{})
++	go b.Maybe(context.Background(), 100, func() { close(extra) })
++	select {
++	case <-extra:
++		t.Fatal("new request admitted while running > lowered capacity")
++	case <-time.After(20 * time.Millisecond):
++	}
++	b.UpdateConcurrency(500) // raise: waiter must be admitted even with old work running
++	select {
++	case <-extra:
++	case <-time.After(time.Second):
++		t.Fatal("waiter not admitted after capacity was raised")
++	}
++	close(release)
++}
++
++func TestResourceBreakerQueueDepthAccessor(t *testing.T) {
++	b := newTestResourceBreaker(10, 40)
++	if b.QueueDepthUnits() != 40 || b.Capacity() != 10 || b.Running() != 0 {
++		t.Fatalf("accessors wrong: depth=%d cap=%d running=%d", b.QueueDepthUnits(), b.Capacity(), b.Running())
++	}
++}
++
++// K11 (upstream defect, not a gate): a waiter larger than the current capacity
++// consumes the single wake-up token and does not pass it on, so a waiter that
++// fits is never admitted although nothing is running. Expected to FAIL on the
++// pinned upstream semaphore.
++func TestResourceBreakerK11OversizedWaiterStarvesFittingWaiter(t *testing.T) {
++	b := newTestResourceBreaker(250, 100000)
++	release := make(chan struct{})
++	admitted := make(chan struct{})
++	go b.Maybe(context.Background(), 200, func() { close(admitted); <-release })
++	<-admitted
++	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
++	defer cancel()
++	go b.Maybe(ctx, 320, func() {}) // can never fit in 250; queued first (FIFO wake-up)
++	time.Sleep(20 * time.Millisecond)
++	fits := make(chan struct{})
++	go b.Maybe(ctx, 128, func() { close(fits) }) // 200+128 > 250: waits
++	time.Sleep(20 * time.Millisecond)
++	close(release) // running -> 0; 128 now fits
++	select {
++	case <-fits:
++	case <-time.After(time.Second):
++		t.Fatalf("K11: 128-unit waiter not admitted with running=%d capacity=%d", b.Running(), b.Capacity())
++	}
++}
+--
+2.42.0.windows.2
+

@@ -1,0 +1,17 @@
+.venv/bin/python scripts/smoke.py
+PASS  cluster_and_flavor  {"flavor": "stock", "images": {"controller": "gcr.io/knative-releases/knative.dev/serving/cmd/controller@sha256:b2134eada0ef0105acb0d824f5a1803d25f0ec6079cb0dd2c2ad2296b4697d89", "autoscaler": "gcr.io
+PASS  two_modules_correct  {"n": 2, "errors": ["", ""], "http": [200, 200]}
+PASS  same_pod_serves_both  {"pods": ["d421792f-dba6-45c4-97c3-697507150be1"]}
+PASS  pod_qos_burstable  {"qos": "Burstable"}
+PASS  threaded_cgroup_created  {"n_snapshots": 26, "example": [{"path": "/sys/fs/cgroup/kubepods.slice/kubepods-burstable.slice/kubepods-burstable-podd421792f_dba6_45c4_97c3_697507150be1.slice/cri-containerd-f9f23d7916c5e0d845dacac
+PASS  cpu_max_from_header  {"seen": ["25000 100000"]}
+PASS  thread_assigned  {}
+PASS  quota_slows_execution  {"exec_ms_250m": 1361.0, "exec_ms_1000m": 351.0, "ratio": 3.88}
+PASS  wasm_memory_limit_traps  {"statuses": [500, 200], "errors": ["http_500:error while executing at wasm backtrace: 0: 0xcdb9 - memory-eedef96468c67bd1.was", ""], "restarts": [0, 0]}
+PASS  queue_proxy_metrics_listed  {"n": 8, "queue_like": []}
+PASS  group_N_correct  {"errors": ["", ""]}
+PASS  group_W_correct  {"errors": ["", ""]}
+PASS  group_W_one_module_only  {"status": [500]}
+PASS  collector_metrics_nonempty  {"samples": 19}
+
+SMOKE stock: PASS — evidence in /home/ubuntu/w/wasabi-project/results/raw/smoke/stock/20261203T024851

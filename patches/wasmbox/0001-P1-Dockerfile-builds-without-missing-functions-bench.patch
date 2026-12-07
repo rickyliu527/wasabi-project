@@ -1,0 +1,34 @@
+From 02051a98e5721d0bcf3167332bdffdc3f98effa3 Mon Sep 17 00:00:00 2001
+From: wasabi-repro <repro@localhost>
+Date: Thu, 3 Dec 2026 02:03:39 +0800
+Subject: [PATCH 1/3] P1: Dockerfile builds without missing
+ functions/benchmarks-v2
+
+---
+ Dockerfile | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/Dockerfile b/Dockerfile
+index 3a55b41..8cb6a01 100644
+--- a/Dockerfile
++++ b/Dockerfile
+@@ -9,7 +9,7 @@ RUN go get github.com/second-state/WasmEdge-go/wasmedge@v0.13.4
+ RUN go get github.com/second-state/wasmedge-bindgen@v0.4.1
+ 
+ RUN GOOS=linux go build -a -installsuffix nocgo -o /webserver cmd/main.go
+-COPY functions/benchmarks-v2/*.wasm /
++# [wasabi-repro P1] removed: functions/benchmarks-v2 is not in the repo; modules come from the module PVC
+ 
+ FROM debian:bookworm-slim
+ 
+@@ -18,7 +18,6 @@ RUN apt-get update && apt-get install -y curl git python3
+ 
+ COPY --from=builder /webserver  ./
+ RUN mkdir -p /functions
+-COPY --from=builder /*.wasm  ./functions/
+ RUN curl -sSf https://raw.githubusercontent.com/WasmEdge/WasmEdge/master/utils/install.sh | bash -s -- -v 0.13.4 -p /usr/local
+ 
+ CMD ["./webserver"]
+-- 
+2.42.0.windows.2
+

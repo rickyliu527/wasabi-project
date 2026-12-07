@@ -1,0 +1,33 @@
+# Input catalog. `param` is sent verbatim as the POST JSON "parameter".
+# Levels are STARTING values; `make pilot` measures duration/CPU/peak memory of
+# each on the real node and writes results/csv/pilot_workloads.csv. If a level
+# misses its target band, adjust here BEFORE any formal run and record the
+# change in docs/runbook.md (no post-hoc tuning after formal runs).
+inputs:
+  hello-0:     {kind: hello,     param: "",                                target: "fixed string"}
+  prime-low:   {kind: prime,     param: "n=60000",                         target: "~2-5 ms CPU"}   # pilot 2026-12-03: n=20000 → 0.8 ms
+  prime-mid:   {kind: prime,     param: "n=450000",                        target: "~30-60 ms CPU"}  # pilot: n=150000 → 10 ms
+  prime-high:  {kind: prime,     param: "n=2000000",                       target: "~250-500 ms CPU"} # pilot: n=600000 → 66 ms
+  prime-aggr:  {kind: prime,     param: "n=9000000",                       target: "aggressor, multi-second CPU"} # pilot: n=3000000 → 0.62 s
+  mem-32:      {kind: memory,    param: "mib=32 hold_ms=0 seed=1",         target: "32 MiB working set"}
+  mem-64:      {kind: memory,    param: "mib=64 hold_ms=0 seed=1",         target: "64 MiB working set"}
+  mem-128:     {kind: memory,    param: "mib=128 hold_ms=0 seed=1",        target: "128 MiB working set"}
+  mem-256:     {kind: memory,    param: "mib=256 hold_ms=0 seed=1",        target: "256 MiB working set"}
+  mem-64-hold: {kind: memory,    param: "mib=64 hold_ms=500 seed=1",       target: "64 MiB held 500 ms"}
+  mem-128-hold: {kind: memory,   param: "mib=128 hold_ms=500 seed=1",      target: "128 MiB held 500 ms"}
+  mem-224-hold: {kind: memory,   param: "mib=224 hold_ms=500 seed=1",      target: "224 MiB held 500 ms (fits a 256 MiB Wasm limit)"}
+  mem-256-hold: {kind: memory,   param: "mib=256 hold_ms=500 seed=1",      target: "256 MiB held 500 ms (traps under a 256 MiB Wasm limit: used by smoke)"}
+  mem-300:     {kind: memory,    param: "mib=300 hold_ms=0 seed=1",        target: "limit-violation probe for smoke (expect trap at 256)"}
+  matrix-low:  {kind: matrix,    param: "n=32 seed=1",                     target: "light mixed"}
+  matrix-mid:  {kind: matrix,    param: "n=128 seed=1",                    target: "mid mixed"}
+  matrix-high: {kind: matrix,    param: "n=256 seed=1",                    target: "heavy mixed"}
+  json-low:    {kind: realistic, param: "records=200 seed=1",              target: "light realistic"}
+  json-mid:    {kind: realistic, param: "records=2000 seed=1",             target: "mid realistic"}
+  json-high:   {kind: realistic, param: "records=20000 seed=1",            target: "heavy realistic"}
+
+# Request classes used by Exp05/06/08 (Memory-Request header in MiB, cpu_quota in millicores).
+classes:
+  light:      {input: prime-low,    memory_request: 32,  cpu_quota: 500}
+  cpu_heavy:  {input: prime-high,   memory_request: 64,  cpu_quota: 1000}
+  mem_heavy:  {input: mem-224-hold, memory_request: 256, cpu_quota: 500}   # touch 224 < declared 256 (Wasm needs headroom)
+  hello:      {input: hello-0,      memory_request: 32,  cpu_quota: 500}

@@ -1,0 +1,47 @@
+# Adapted from upstream wasmbox/deployment/wasmbox/pv.yaml + pvc.yaml (namespace + module store added).
+# Single dedicated node only: hostPath exposes the host cgroup2 tree to WasmBox (required by its design).
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: wasm-cgroup-pv
+  labels: {type: local, wasabi-exp/managed-storage: "true"}
+spec:
+  storageClassName: manual
+  capacity: {storage: 2Gi}
+  accessModes: [ReadWriteMany]
+  persistentVolumeReclaimPolicy: Retain
+  claimRef: {namespace: wasabi-exp, name: wasm-cgroup-pv-claim}
+  hostPath: {path: /sys/fs/cgroup}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: wasm-cgroup-pv-claim
+  namespace: wasabi-exp
+spec:
+  storageClassName: manual
+  accessModes: [ReadWriteMany]
+  resources: {requests: {storage: 1Gi}}
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: wasmws-wasm-pv
+  labels: {type: local, wasabi-exp/managed-storage: "true"}
+spec:
+  storageClassName: manual
+  capacity: {storage: 5Gi}
+  accessModes: [ReadWriteMany]
+  persistentVolumeReclaimPolicy: Retain
+  claimRef: {namespace: wasabi-exp, name: wasmws-wasm-pvc}
+  hostPath: {path: /var/lib/wasabi/functions, type: Directory}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: wasmws-wasm-pvc
+  namespace: wasabi-exp
+spec:
+  storageClassName: manual
+  accessModes: [ReadWriteMany]
+  resources: {requests: {storage: 5Gi}}

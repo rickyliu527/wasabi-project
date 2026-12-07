@@ -1,0 +1,35 @@
+# Wasabi reproduction — version lock
+# Fields marked TBD-ON-LINUX are filled by `make preflight` / `make build` (scripts/lock_versions.sh)
+# once the Linux node exists. Never hand-edit those values.
+
+[upstream]
+wasabi.repo            = https://github.com/ubc-cirrus-lab/wasabi.git
+wasabi.sha             = 20130855e729179aafe2668667081c20b3b96802   # 2026-05-07 "Added paper link to README.md"
+wasmbox.repo           = https://github.com/ubc-cirrus-lab/WasmBox (submodule)
+wasmbox.sha            = 153a705340752c72a4495d6c569337efa7b384cc
+fork.repo              = https://github.com/ubc-cirrus-lab/resource-aware-knative-serving (submodule)
+fork.sha               = 3b9d00f56ec6451034fb0d85731ece0869cfedcc   # describe: knative-v1.15.2-2-g3b9d00f56e
+fork.base              = knative serving release-1.15 (v1.15.2) + commit 35f8fc0eae "add knative changes"
+
+[toolchain-from-upstream]   # taken from pinned go.mod / Dockerfile, not guessed
+wasmbox.go             = go 1.22.0, toolchain go1.22.8 (Dockerfile builder: golang:1.22)
+wasmbox.wasmtime-go    = github.com/bytecodealliance/wasmtime-go/v24 v24.0.0  -> AOT modules must be compiled with wasmtime 24.0.0
+wasmbox.wasmedge       = WasmEdge 0.13.4 (install.sh -v 0.13.4), WasmEdge-go v0.13.4, wasmedge-bindgen v0.4.1
+wasmbox.runtime-base   = debian:bookworm-slim
+fork.go                = go 1.22 (go.mod)
+knative.serving        = v1.15.2 (stock); fork built from fork.sha with ko
+kubernetes             = 1.30.x (WasmBox README: tested 1.27–1.30; wasabi README "v1.7.13" is a typo for containerd/k8s and is NOT used)
+containerd             = v1.7.29
+net-kourier            = knative-v1.15.x (stock networking layer used for ALL groups; authors used istio — see docs/upstream_analysis.md)
+
+[chosen-by-project]
+workloads.rust         = stable (pinned by rust-toolchain.toml in workloads/) target wasm32-wasip1 + x86_64-unknown-linux-gnu
+wasm.aot-compiler      = wasmtime CLI 24.0.0 (`wasmtime compile`), matches wasmtime-go v24
+python                 = 3.10+ (see requirements.txt)
+k6                     = v0.54.0
+
+[resolved-on-linux]
+kernel                 = 7.0.0-1013-oracle
+kubeadm/kubelet        = v1.30.14 / v1.30.14
+containerd             = v1.7.29
+images.digests         = see docs/image-digests.txt and docs/fork-image-digests.txt

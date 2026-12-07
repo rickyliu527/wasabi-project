@@ -1,0 +1,30 @@
+# Exp01 — Cold start latency (spec §4)
+seed: 101
+repetitions: 4            # = batches; each batch collects samples_per_batch → 100 per category
+samples_per_batch: 25
+sample_interval_s: 1.0
+groups_under_test: [N, W, S, F]
+workloads: [hello-0, prime-low]
+modes: [pod_cold, warm, new_module]   # new_module only for S/F
+request_timeout_s: 120
+warm_spacing_ms: 300
+scale_to_zero_timeout_s: 300
+# AOT: wasmtime 24 serialized modules (all Wasm groups); N: native release build.
+# keep-alive: client opens a NEW connection per cold sample (no pooled conn to a dead pod).
+groups:
+  default: &base
+    resources: {cpu_request: "500m", cpu_limit: "1000m", mem_request: "256Mi", mem_limit: "512Mi"}
+    scaling: {min_scale: 0, max_scale: 1, initial_scale: 0, metric: concurrency, window: "6s", retention: "0s"}
+    annotations:
+      queue.sidecar.serving.knative.dev/cpu-resource-request: "25m"
+      queue.sidecar.serving.knative.dev/cpu-resource-limit: "250m"
+      queue.sidecar.serving.knative.dev/memory-resource-request: "32Mi"
+      queue.sidecar.serving.knative.dev/memory-resource-limit: "128Mi"
+  N: *base
+  W: *base
+  S: *base
+  F:
+    <<: *base
+    scaling: {min_scale: 0, max_scale: 1, initial_scale: 0, metric: memory, window: "6s", retention: "0s"}
+    superpod: {concurrent_resource_request: 400, queue_depth_resource_units: 800, resource_utilization_threshold: 10000}
+classes_for_headers: {memory_request: 32, cpu_quota: 1000}

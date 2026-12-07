@@ -1,0 +1,26 @@
+From 705a0a6c4d8c42d5f69721ea29bf5a5b0d25812c Mon Sep 17 00:00:00 2001
+From: wasabi-repro <repro@localhost>
+Date: Thu, 3 Dec 2026 02:06:20 +0800
+Subject: [PATCH 2/2] F2: pass resourceUtilizationThreshold to queue-proxy
+ without integer truncation
+
+---
+ pkg/reconciler/revision/resources/queue.go | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/pkg/reconciler/revision/resources/queue.go b/pkg/reconciler/revision/resources/queue.go
+index a5c2a955c7..d13837ab00 100644
+--- a/pkg/reconciler/revision/resources/queue.go
++++ b/pkg/reconciler/revision/resources/queue.go
+@@ -380,7 +380,7 @@ func makeQueueContainer(rev *v1.Revision, cfg *config.Config) (*corev1.Container
+ 			Value: strconv.Itoa(int(rev.Spec.GetQueueDepthResourceUnits())),
+ 		}, {
+ 			Name:  "RESOURCE_UTILIZATION_THRESHOLD",
+-			Value: strconv.Itoa(int(rev.Spec.GetResourceUtilizationThreshold())),
++			Value: strconv.FormatFloat(rev.Spec.GetResourceUtilizationThreshold(), 'f', -1, 64), // [wasabi-repro F2] was strconv.Itoa(int(...)): 6.5 -> 6
+ 		}, {
+ 			Name:  "REVISION_TIMEOUT_SECONDS",
+ 			Value: strconv.Itoa(int(ts)),
+-- 
+2.42.0.windows.2
+

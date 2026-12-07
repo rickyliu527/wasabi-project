@@ -1,0 +1,813 @@
+fixstock2 rc=0 at Sat Dec  5 09:38:20 UTC 2026
+=== all-fork pass 1 Sat Dec  5 09:38:20 UTC 2026
+bash scripts/switch_knative.sh fork
+[2026-12-05T09:38:20+00:00] switching Knative: stock -> fork
+[2026-12-05T09:38:20+00:00] + kc -n wasabi-exp delete ksvc --all --wait=true --timeout=300s
+No resources found
+[2026-12-05T09:38:20+00:00]   rc=0
+[2026-12-05T09:45:04+00:00] + git clone --quiet --shared --no-checkout /home/ubuntu/w/wasabi-project/upstream/wasabi/resource-aware-knative-serving /home/ubuntu/w/wasabi-project/build/fork-src
+[2026-12-05T09:45:04+00:00]   rc=0
+[2026-12-05T09:45:04+00:00] + git -C /home/ubuntu/w/wasabi-project/build/fork-src checkout --quiet 3b9d00f56ec6451034fb0d85731ece0869cfedcc
+[2026-12-05T09:45:05+00:00]   rc=0
+[2026-12-05T09:45:05+00:00] + git -C /home/ubuntu/w/wasabi-project/build/fork-src apply --index /home/ubuntu/w/wasabi-project/patches/fork/0001-F1-runtime-sp-capacity-admin-API-for-superpod-Resour.patch
+[2026-12-05T09:45:05+00:00]   rc=0
+[2026-12-05T09:45:05+00:00] + git -C /home/ubuntu/w/wasabi-project/build/fork-src apply --index /home/ubuntu/w/wasabi-project/patches/fork/0002-F2-pass-resourceUtilizationThreshold-to-queue-proxy-.patch
+[2026-12-05T09:45:05+00:00]   rc=0
+[2026-12-05T09:45:05+00:00] + go test ./pkg/queue/ -run ^(TestResourceBreaker(NoOverAdmissionUnderCapacityChanges|LowerThenRaiseCapacity|QueueDepthAccessor|InvalidConstructor|ReserveOverload|UpdateConcurrency)|TestResourceSemaphore.*|TestBreaker.*|TestSemaphore.*|TestHandlerBreaker.*)$ -count=1
+ok  	knative.dev/serving/pkg/queue	1.170s
+[2026-12-05T09:45:20+00:00]   rc=0
+[2026-12-05T09:45:20+00:00] + go test ./pkg/queue/ -run ^TestResourceBreaker(OverloadMixed|Overload|Queueing|NoOverload|Cancel)$ -count=1 -timeout 120s
+panic: runtime error: invalid memory address or nil pointer dereference
+[signal SIGSEGV: segmentation violation code=0x1 addr=0x0 pc=0xeb51f8]
+
+goroutine 23 [running]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc0004000e0, {0x12d7a50, 0x1b250e0}, 0x1)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:190 +0x78
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0x1, 0xc00008ffc0)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.(*resourceRequestor).requestWithContext.func1()
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_test.go:338 +0x47
+created by knative.dev/serving/pkg/queue.(*resourceRequestor).requestWithContext in goroutine 21
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_test.go:337 +0x86
+FAIL	knative.dev/serving/pkg/queue	0.013s
+FAIL
+[2026-12-05T09:45:21+00:00]   rc=1
+[2026-12-05T09:45:21+00:00] known upstream test defect reproduced (K10), not a gate
+[2026-12-05T09:45:21+00:00] + ko resolve -f config/core/ (KO_DOCKER_REPO=localhost:5000/knative-fork)
+[2026-12-05T09:45:39+00:00] + kc apply -f /home/ubuntu/w/wasabi-project/deployment/knative-installed/fork-serving-core.yaml -l knative.dev/crd-install=true
+customresourcedefinition.apiextensions.k8s.io/images.caching.internal.knative.dev created
+[2026-12-05T09:45:40+00:00]   rc=0
+[2026-12-05T09:45:40+00:00] + kc wait --for=condition=Established crd --all --timeout=120s
+customresourcedefinition.apiextensions.k8s.io/images.caching.internal.knative.dev condition met
+[2026-12-05T09:45:40+00:00]   rc=0
+[2026-12-05T09:45:40+00:00] + kc apply -f /home/ubuntu/w/wasabi-project/deployment/knative-installed/fork-serving-core.yaml
+namespace/knative-serving created
+serviceaccount/controller created
+clusterrole.rbac.authorization.k8s.io/knative-serving-admin created
+clusterrolebinding.rbac.authorization.k8s.io/knative-serving-controller-admin created
+clusterrolebinding.rbac.authorization.k8s.io/knative-serving-controller-addressable-resolver created
+serviceaccount/activator created
+rolebinding.rbac.authorization.k8s.io/knative-serving-activator created
+clusterrolebinding.rbac.authorization.k8s.io/knative-serving-activator-cluster created
+customresourcedefinition.apiextensions.k8s.io/images.caching.internal.knative.dev unchanged
+image.caching.internal.knative.dev/queue-proxy created
+Error from server (NotFound): error when creating "/home/ubuntu/w/wasabi-project/deployment/knative-installed/fork-serving-core.yaml": the server could not find the requested resource (post certificates.networking.internal.knative.dev)
+[2026-12-05T09:45:42+00:00]   rc=1
+make: *** [Makefile:26: knative-fork] Error 1
+=== all-fork pass 2 (resume: retries invalid runs) Sat Dec  5 09:45:42 UTC 2026
+bash scripts/switch_knative.sh fork
+[2026-12-05T09:45:42+00:00] switching Knative: none -> fork
+[2026-12-05T09:45:43+00:00] + git clone --quiet --shared --no-checkout /home/ubuntu/w/wasabi-project/upstream/wasabi/resource-aware-knative-serving /home/ubuntu/w/wasabi-project/build/fork-src
+[2026-12-05T09:45:43+00:00]   rc=0
+[2026-12-05T09:45:43+00:00] + git -C /home/ubuntu/w/wasabi-project/build/fork-src checkout --quiet 3b9d00f56ec6451034fb0d85731ece0869cfedcc
+[2026-12-05T09:45:43+00:00]   rc=0
+[2026-12-05T09:45:43+00:00] + git -C /home/ubuntu/w/wasabi-project/build/fork-src apply --index /home/ubuntu/w/wasabi-project/patches/fork/0001-F1-runtime-sp-capacity-admin-API-for-superpod-Resour.patch
+[2026-12-05T09:45:43+00:00]   rc=0
+[2026-12-05T09:45:43+00:00] + git -C /home/ubuntu/w/wasabi-project/build/fork-src apply --index /home/ubuntu/w/wasabi-project/patches/fork/0002-F2-pass-resourceUtilizationThreshold-to-queue-proxy-.patch
+[2026-12-05T09:45:44+00:00]   rc=0
+[2026-12-05T09:45:44+00:00] + go test ./pkg/queue/ -run ^(TestResourceBreaker(NoOverAdmissionUnderCapacityChanges|LowerThenRaiseCapacity|QueueDepthAccessor|InvalidConstructor|ReserveOverload|UpdateConcurrency)|TestResourceSemaphore.*|TestBreaker.*|TestSemaphore.*|TestHandlerBreaker.*)$ -count=1
+panic: test timed out after 10m0s
+running tests:
+	TestResourceBreakerNoOverAdmissionUnderCapacityChanges (10m0s)
+
+goroutine 143 [running]:
+testing.(*M).startAlarm.func1()
+	/usr/local/go/src/testing/testing.go:2366 +0x385
+created by time.goFunc
+	/usr/local/go/src/time/sleep.go:177 +0x2d
+
+goroutine 1 [chan receive, 10 minutes]:
+testing.(*T).Run(0xc000043040, {0x1149d9c?, 0x0?}, 0x11b9368)
+	/usr/local/go/src/testing/testing.go:1750 +0x3ab
+testing.runTests.func1(0xc000043040)
+	/usr/local/go/src/testing/testing.go:2161 +0x37
+testing.tRunner(0xc000043040, 0xc00063fc70)
+	/usr/local/go/src/testing/testing.go:1689 +0xfb
+testing.runTests(0xc000126c00, {0x1ab2800, 0x2c, 0x2c}, {0x1?, 0x51706e?, 0x1ac30a0?})
+	/usr/local/go/src/testing/testing.go:2159 +0x445
+testing.(*M).Run(0xc0000d0f00)
+	/usr/local/go/src/testing/testing.go:2027 +0x68b
+main.main()
+	_testmain.go:151 +0x16c
+
+goroutine 19 [select]:
+go.opencensus.io/stats/view.(*worker).start(0xc0003be980)
+	/home/ubuntu/w/wasabi-project/build/fork-src/vendor/go.opencensus.io/stats/view/worker.go:292 +0x9f
+created by go.opencensus.io/stats/view.init.0 in goroutine 1
+	/home/ubuntu/w/wasabi-project/build/fork-src/vendor/go.opencensus.io/stats/view/worker.go:34 +0x8d
+
+goroutine 7 [chan receive, 10 minutes]:
+knative.dev/pkg/metrics.(*metricsWorker).start(...)
+	/home/ubuntu/w/wasabi-project/build/fork-src/vendor/knative.dev/pkg/metrics/metrics_worker.go:99
+created by knative.dev/pkg/metrics.init.0 in goroutine 1
+	/home/ubuntu/w/wasabi-project/build/fork-src/vendor/knative.dev/pkg/metrics/exporter.go:39 +0xad
+
+goroutine 77 [semacquire, 10 minutes]:
+sync.runtime_Semacquire(0xc0001278d8?)
+	/usr/local/go/src/runtime/sema.go:62 +0x25
+sync.(*WaitGroup).Wait(0xc0001010e0?)
+	/usr/local/go/src/sync/waitgroup.go:116 +0x48
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges(0xc000128b60)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:76 +0x21c
+testing.tRunner(0xc000128b60, 0x11b9368)
+	/usr/local/go/src/testing/testing.go:1689 +0xfb
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:1742 +0x390
+
+goroutine 60 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*semaphore).acquire(0xc0003cc490, {0x12d7a50, 0x1b250e0})
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/breaker.go:220 +0xa5
+knative.dev/serving/pkg/queue.tryAcquire.func1()
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/breaker_test.go:322 +0x2e
+created by knative.dev/serving/pkg/queue.tryAcquire in goroutine 59
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/breaker_test.go:320 +0x67
+
+goroutine 79 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x20)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x12c9100?, {0x12d7a50?, 0x1b250e0?}, 0x20, 0xc00028cf68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0xc000546540?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 80 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x80)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0x80, 0xc000289f68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 81 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0xe0)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0xe0, 0xc00008bf68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 82 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x140)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0x140, 0xc0002abf68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 83 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x20)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0x20, 0xc00028ef68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 84 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x80)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0x80, 0xc0002aaf68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 85 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0xe0)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0xe0, 0xc00001bf68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 86 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x140)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0x140, 0xc00001c768)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 87 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x20)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0x20, 0xc000091f68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 88 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x80)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0x80, 0xc000461f68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 89 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0xe0)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0xe0, 0xc00008ff68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 90 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x140)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0x140, 0xc000090f68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 91 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x20)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0x20, 0xc00028af68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 92 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x80)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0x80, 0xc000433768)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 93 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0xe0)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0xe0, 0xc00008cf68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x12d4910?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 94 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x140)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0x140, 0xc000260f68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 95 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x20)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0x20, 0xc000261f68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 96 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x80)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0x80, 0xc000262f68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 97 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0xe0)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0xe0, 0xc00026bf68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 98 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x140)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0x140, 0xc00025cf68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 99 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x20)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0x20, 0xc00025ff68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 100 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x80)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0x80, 0xc000264f68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 101 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0xe0)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0xe0, 0xc00028df68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 102 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x140)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x12d3620?, {0x12d7a50?, 0x1b250e0?}, 0x140, 0xc0002b5f68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x12d0370?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 103 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x20)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x12cb500?, {0x12d7a50?, 0x1b250e0?}, 0x20, 0xc000268f68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x12cb1c0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 104 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x80)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x12cbba0?, {0x12d7a50?, 0x1b250e0?}, 0x80, 0xc000269f68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 105 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0xe0)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x12cc260?, {0x12d7a50?, 0x1b250e0?}, 0xe0, 0xc000267f68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x12d0690?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 106 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x140)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x12ce3b8?, {0x12d7a50?, 0x1b250e0?}, 0x140, 0xc000257f68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x12d4760?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 107 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x20)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x12d3dd0?, {0x12d7a50?, 0x1b250e0?}, 0x20, 0xc000258f68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 108 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x80)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x12d4cd0?, {0x12d7a50?, 0x1b250e0?}, 0x80, 0xc00025ef68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 109 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0xe0)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0xe0, 0xc00025df68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 110 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x140)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0x140, 0xc000287f68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 111 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x20)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0x20, 0xc00045cf68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 112 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x80)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0x80, 0xc00028bf68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 113 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0xe0)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0xe0, 0xc00025af68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 114 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x140)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0x140, 0xc000280f68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 115 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x20)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0x20, 0xc00028ff68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 116 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x80)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0x80, 0xc00026af68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 117 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0xe0)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0xe0, 0xc00002bf68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 118 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x140)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0x140, 0xc00045df68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 119 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x20)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0x20, 0xc00045bf68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 120 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x80)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0x80, 0xc00045af68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 121 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0xe0)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0xe0, 0xc000263f68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 122 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x140)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0x140, 0xc000254f68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 123 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x20)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0x20, 0xc000255f68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 124 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x80)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0x80, 0xc00045ef68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 125 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0xe0)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x12d7110?, {0x12d7a50?, 0x1b250e0?}, 0xe0, 0xc00045ff68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x12d4910?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 126 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x140)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0x140, 0xc000460f68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 127 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x20)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0x20, 0xc000259f68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 128 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x80)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0x80, 0xc00025bf68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 129 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0xe0)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0xe0, 0xc000029f68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 130 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x140)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0x140, 0xc00008df68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 131 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x20)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0x20, 0xc000285f68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 132 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x80)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0x80, 0xc000266f68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 133 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0xe0)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0xe0, 0xc000283f68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 134 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x140)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0x140, 0xc000284f68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 135 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x20)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0x20, 0xc000256f68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 136 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x80)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0x80, 0xc000265f68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 138 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x140)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x12d3980?, {0x12d7a50?, 0x1b250e0?}, 0x140, 0xc0002adf68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x12ddf00?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 139 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x20)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x12d3dd0?, {0x12d7a50?, 0x1b250e0?}, 0x20, 0xc000281f68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x12d0000?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 140 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x80)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x12d4cd0?, {0x12d7a50?, 0x1b250e0?}, 0x80, 0xc000288f68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 141 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0xe0)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0xe0, 0xc0002a9f68)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+
+goroutine 142 [select, 10 minutes]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc000400980, {0x12d7a50, 0x1b250e0}, 0x140)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:195 +0x185
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d7a50?, 0x1b250e0?}, 0x140, 0xc000030768)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges.func2(0x0?)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:58 +0x108
+created by knative.dev/serving/pkg/queue.TestResourceBreakerNoOverAdmissionUnderCapacityChanges in goroutine 77
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_capacity_test.go:54 +0x10f
+FAIL	knative.dev/serving/pkg/queue	600.026s
+FAIL
+[2026-12-05T09:55:44+00:00]   rc=1
+[2026-12-05T09:55:44+00:00] FATAL: fork queue tests failed
+make: *** [Makefile:26: knative-fork] Error 1
+=== scan Sat Dec  5 09:55:44 UTC 2026
+---- per experiment
+exp01_cold_start       runs_hit=0 connerr=0 total_reqs=2864
+exp02_memory_density   runs_hit=0 connerr=0 total_reqs=1186889
+exp03_throughput       runs_hit=0 connerr=0 total_reqs=2322000
+exp04_autoscaling      runs_hit=0 connerr=0 total_reqs=869400
+exp05_queuing          runs_hit=0 connerr=0 total_reqs=75669
+exp07_isolation        runs_hit=0 connerr=0 total_reqs=122854
+exp08_correlation      runs_hit=0 connerr=0 total_reqs=671625
+=== analyze Sat Dec  5 09:56:00 UTC 2026
+.venv/bin/python scripts/analyze.py
+/home/ubuntu/w/wasabi-project/.venv/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1241: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/home/ubuntu/w/wasabi-project/.venv/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1241: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/home/ubuntu/w/wasabi-project/.venv/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1241: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/home/ubuntu/w/wasabi-project/.venv/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1241: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/home/ubuntu/w/wasabi-project/.venv/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1241: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/home/ubuntu/w/wasabi-project/.venv/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1241: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/home/ubuntu/w/wasabi-project/.venv/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1241: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/home/ubuntu/w/wasabi-project/.venv/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1241: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/home/ubuntu/w/wasabi-project/.venv/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1241: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/home/ubuntu/w/wasabi-project/.venv/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1241: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/home/ubuntu/w/wasabi-project/.venv/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1241: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/home/ubuntu/w/wasabi-project/.venv/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1241: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/home/ubuntu/w/wasabi-project/.venv/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1241: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/home/ubuntu/w/wasabi-project/lib/wasabi_exp/stats.py:28: DtypeWarning: Columns (12) have mixed types. Specify dtype option on import or set low_memory=False.
+  df = pd.read_csv(path, na_values=["NA"], keep_default_na=True)
+/home/ubuntu/w/wasabi-project/lib/wasabi_exp/stats.py:28: DtypeWarning: Columns (12) have mixed types. Specify dtype option on import or set low_memory=False.
+  df = pd.read_csv(path, na_values=["NA"], keep_default_na=True)
+/home/ubuntu/w/wasabi-project/lib/wasabi_exp/stats.py:28: DtypeWarning: Columns (12) have mixed types. Specify dtype option on import or set low_memory=False.
+  df = pd.read_csv(path, na_values=["NA"], keep_default_na=True)
+[exp06_overbooking] no raw data
+== exp01_cold_start
+== exp02_memory_density
+== exp03_throughput
+== exp04_autoscaling
+== exp05_queuing
+== exp06_overbooking
+== exp07_isolation
+== exp08_correlation
+.venv/bin/python scripts/report.py
+wrote docs/results_summary.md
+allfork done Sat Dec  5 09:56:44 UTC 2026

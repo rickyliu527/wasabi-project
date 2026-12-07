@@ -1,0 +1,30 @@
+bash scripts/preflight.sh
+== preflight checks ==
+PASS  Linux
+PASS  cgroup v2 unified
+PASS  cpu controller available
+PASS  systemd PID1
+PASS  >= 8 CPUs
+PASS  >= 15 GiB RAM
+PASS  >= 60 GiB free on /var/lib
+PASS  tool docker
+PASS  tool kubectl
+PASS  tool kubeadm
+PASS  tool go
+PASS  tool ko
+PASS  tool k6
+PASS  tool cargo
+PASS  tool wasmtime
+PASS  tool python3
+PASS  tool jq
+PASS  python venv deps
+PASS  threaded cpu cgroup delegation
+PASS  registry reachable
+PASS  kube context kubernetes-admin@wasabi
+PASS  node Ready
+PASS  namespace wasabi-exp
+PASS  PVCs Bound
+PASS  Knative installed (flavor cm)
+PASS  perf available (optional)
+raw environment: /home/ubuntu/w/wasabi-project/results/environment.txt
+failures: 0 (perf is optional)

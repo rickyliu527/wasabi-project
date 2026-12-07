@@ -1,0 +1,41 @@
+# Exp05 — Resource-aware queuing (spec §8)
+seed: 505
+repetitions: 3
+sample_interval_s: 1.0
+# one shared WasmBox replica, outer 4 cores / 1 GiB (raise uniformly if base overhead is too large; record)
+pod: {cpu_request: "2000m", cpu_limit: "4000m", mem_request: "512Mi", mem_limit: "1Gi"}
+# B = memory admission capacity (MiB) = 1024 - measured idle WasmBox overhead - reserve; pilot freezes it
+memory_capacity_mib: 768
+queue_depth_factor: 2            # queueDepthResourceUnits = 2 * capacity (>= capacity, fork constraint)
+cpu_gate_threshold_cores: 3      # F only; F-abl uses 10000 (= fork default, gate off). integer-safe (K5/F2)
+s_container_concurrency: 8       # S: count-based limit chosen by pilot
+classes: [light, cpu_heavy, mem_heavy]   # from workloads/inputs.yaml
+mixes:
+  m80_10_10: [80, 10, 10]
+  m33_34_33: [33, 34, 33]
+  m10_10_80: [10, 10, 80]
+load_levels_rps: {low: 4, mid: 8, high: 16}    # aggregate offered RPS; pilot may rescale ALL uniformly
+n_apps: 6                          # 2 apps per class
+measure_s: 120
+warmup_s: 30
+request_timeout_s: 60
+queue_poll_interval_s: 0.2
+micro:
+  admission: {n_requests: 12, input: mem-224-hold, memory_request: 256, spacing_ms: 20}
+  cpu_gate: {background_streams: 6, background_input: prime-aggr, probe_input: prime-low, probe_rps: 5, duration_s: 30}
+  hol: {big: {input: mem-224-hold, memory_request: 256}, fill_with: 2, small: {input: prime-low, memory_request: 32}, n_small: 20}
+groups:
+  default: &base
+    scaling: {min_scale: 1, max_scale: 1, initial_scale: 1, metric: concurrency, window: "60s"}
+    annotations: &qp
+      queue.sidecar.serving.knative.dev/cpu-resource-request: "50m"
+      queue.sidecar.serving.knative.dev/cpu-resource-limit: "200m"
+      queue.sidecar.serving.knative.dev/memory-resource-request: "32Mi"
+      queue.sidecar.serving.knative.dev/memory-resource-limit: "64Mi"
+  S: *base
+  F:
+    scaling: {min_scale: 1, max_scale: 1, initial_scale: 1, metric: memory, window: "60s"}
+    annotations: *qp
+  F-abl:
+    scaling: {min_scale: 1, max_scale: 1, initial_scale: 1, metric: memory, window: "60s"}
+    annotations: *qp

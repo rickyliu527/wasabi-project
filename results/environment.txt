@@ -1,0 +1,85 @@
+# preflight 2026-12-03T02:25:49+00:00 on wasabi-exp-vm
+== uname ==
+Linux wasabi-exp-vm 7.0.0-1013-oracle #13~24.04.1-Ubuntu SMP PREEMPT Fri Sep 25 09:28:21 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+== os ==
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+== wsl ==
+not WSL
+== cpu ==
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           40 bits physical, 57 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  8
+On-line CPU(s) list:                     0-7
+Vendor ID:                               AuthenticAMD
+Model name:                              AMD EPYC 9J14 96-Core Processor
+CPU family:                              25
+Model:                                   17
+Thread(s) per core:                      2
+Core(s) per socket:                      4
+Socket(s):                               1
+Stepping:                                1
+BogoMIPS:                                5192.19
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm rep_good nopl xtopology cpuid extd_apicid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy svm cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext perfctr_core ssbd ibrs ibpb stibp ibrs_enhanced vmmcall fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves avx512_bf16 clzero xsaveerptr wbnoinvd arat npt nrip_save vgif vnmi avx512vbmi umip pku ospke avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq la57 rdpid overflow_recov succor fsrm arch_capabilities
+Virtualization:                          AMD-V
+Hypervisor vendor:                       KVM
+Virtualization type:                     full
+L1d cache:                               256 KiB (4 instances)
+== mem ==
+               total        used        free      shared  buff/cache   available
+Mem:            31Gi       1.8Gi        18Gi       8.0Mi        11Gi        29Gi
+Swap:             0B          0B          0B
+== disk ==
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda1        96G   13G   84G  13% /
+/dev/sda1        96G   13G   84G  13% /
+== cgroup ==
+cgroup2fs
+cpuset cpu io memory hugetlb pids rdma misc dmem
+cpuset cpu io memory hugetlb pids rdma misc dmem
+== tools ==
+docker     /usr/bin/docker
+kubectl    /usr/bin/kubectl
+kubeadm    /usr/bin/kubeadm
+containerd /usr/bin/containerd
+go         /usr/local/go/bin/go
+ko         /usr/local/bin/ko
+k6         /usr/local/bin/k6
+cargo      /home/ubuntu/.cargo/bin/cargo
+rustup     /home/ubuntu/.cargo/bin/rustup
+wasmtime   /usr/local/bin/wasmtime
+python3    /usr/bin/python3
+perf       /usr/bin/perf
+jq         /usr/bin/jq
+== versions ==
+Client Version: v1.30.14
+containerd containerd.io v1.7.29 442cb34bda9a6a0fed82a2ca7cade05c5c749582
+go version go1.22.8 linux/amd64
+k6 v0.54.0 (commit/baba871c8a, go1.23.1, linux/amd64)
+wasmtime-cli 24.0.0
+Docker version 28.5.2, build ecc6942
+== cluster ==
+kubernetes-admin@wasabi
+NAME            STATUS   ROLES           AGE     VERSION    INTERNAL-IP   EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION      CONTAINER-RUNTIME
+wasabi-exp-vm   Ready    control-plane   7m32s   v1.30.14   10.42.1.202   <none>        Ubuntu 24.04.5 LTS   7.0.0-1013-oracle   containerd://1.7.29
+NAMESPACE         NAME                                      READY   STATUS    RESTARTS        AGE
+knative-serving   activator-567c684888-bbrw4                1/1     Running   0               4m34s
+knative-serving   autoscaler-546fdc9d7c-6wxng               1/1     Running   0               4m34s
+knative-serving   controller-67c77bd44d-87kkn               1/1     Running   0               4m34s
+knative-serving   net-kourier-controller-7d8c4768df-jqktq   1/1     Running   0               4m33s
+knative-serving   webhook-547dd9599d-xdn9h                  1/1     Running   0               4m34s
+kourier-system    3scale-kourier-gateway-78f49c96f9-gsrsk   1/1     Running   0               4m33s
+kube-flannel      kube-flannel-ds-wmbs6                     1/1     Running   0               7m11s
+kube-system       coredns-55cb58b774-4mj8k                  1/1     Running   0               7m10s
+kube-system       coredns-55cb58b774-t6jgd                  1/1     Running   0               7m10s
+kube-system       etcd-wasabi-exp-vm                        1/1     Running   0               7m30s
+kube-system       kube-apiserver-wasabi-exp-vm              1/1     Running   0               7m30s
+kube-system       kube-controller-manager-wasabi-exp-vm     1/1     Running   1 (3m23s ago)   7m30s
+kube-system       kube-proxy-h9fmr                          1/1     Running   0               7m11s
+kube-system       kube-scheduler-wasabi-exp-vm              1/1     Running   1 (3m20s ago)   7m30s
+== knative flavor ==
+{"flavor":"stock","installed":"2026-12-03T02:21:16+00:00"}

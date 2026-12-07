@@ -1,0 +1,43 @@
+# Exp04 — Burst traffic & autoscaling (spec §7)
+seed: 404
+repetitions: 3
+sample_interval_s: 1.0
+groups_under_test: [N, W, S, F]
+n_apps: 20
+class: light                     # prime-low, 32 MiB declared
+# aggregate RPS phases (spec: 10 -> 200 -> 20 -> 0); confirm by pilot that 200 triggers scale-up
+phases: [[60, 10], [60, 200], [60, 20]]
+patterns:
+  simultaneous: {stagger_s: 0}
+  staggered:    {stagger_s: 2}   # app i starts its high phase i*2 s after the phase boundary (same duration)
+repeated_cycles: 5               # extra case: 5 back-to-back cycles of the 3 phases (simultaneous)
+post_monitor_timeout_s: 600      # watch after load stops until scale-to-zero or timeout (censored)
+request_timeout_s: 30
+slo: {p99_ms: 500, success_rate: 0.99}
+# CPU requests (scheduling only; limits unchanged) halved for every group on 2026-12-03 before formal runs:
+# node allocatable 6 CPU − 1.95 system requests = 4.05 free; 20 apps × (200m+25m) did not fit (trial: 2 apps never scheduled).
+quota: {requests.cpu: "8", requests.memory: "8Gi", limits.cpu: "16", limits.memory: "16Gi"}
+groups:
+  default: &base
+    resources: {cpu_request: "100m", cpu_limit: "400m", mem_request: "128Mi", mem_limit: "256Mi"}
+    scaling: {min_scale: 0, max_scale: 10, initial_scale: 0, metric: concurrency, target: 5,
+              window: "60s", panic_window_pct: 10.0, panic_threshold_pct: 200.0, retention: "0s"}
+    annotations: &qp
+      queue.sidecar.serving.knative.dev/cpu-resource-request: "25m"
+      queue.sidecar.serving.knative.dev/cpu-resource-limit: "100m"
+      queue.sidecar.serving.knative.dev/memory-resource-request: "32Mi"
+      queue.sidecar.serving.knative.dev/memory-resource-limit: "64Mi"
+  N: *base
+  W: *base
+  S:
+    resources: {cpu_request: "500m", cpu_limit: "2000m", mem_request: "1Gi", mem_limit: "2Gi"}
+    scaling: {min_scale: 0, max_scale: 8, initial_scale: 0, metric: concurrency, target: 50,
+              window: "60s", panic_window_pct: 10.0, panic_threshold_pct: 200.0, retention: "0s"}
+    annotations: *qp
+  F:
+    resources: {cpu_request: "500m", cpu_limit: "2000m", mem_request: "1Gi", mem_limit: "2Gi"}
+    scaling: {min_scale: 0, max_scale: 8, initial_scale: 0, metric: memory, target_utilization: 70,
+              window: "60s", panic_window_pct: 10.0, panic_threshold_pct: 200.0, retention: "0s",
+              target_burst_capacity: "200"}
+    annotations: *qp
+    superpod: {concurrent_resource_request: 1600, queue_depth_resource_units: 6400, resource_utilization_threshold: 10000}

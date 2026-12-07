@@ -1,0 +1,3 @@
+scenario,max_slo_ratio
+low_actual,3.0
+staggered,3.0

@@ -1,0 +1,28 @@
+.venv/bin/python scripts/pilot.py
+       input      kind                                                                target  correct  exec_ms_median  call_ms_median  cpu_ms_median  peak_over_idle_mib_max  module_load_ms_median
+     hello-0     hello                                                          fixed string     True             0.0           0.098          2.795                1.675781                  0.143
+   json-high realistic                                                       heavy realistic     True            20.0          18.970         22.739               13.011719                  0.162
+    json-low realistic                                                       light realistic     True             1.0           0.328          2.854                5.527344                  0.159
+    json-mid realistic                                                         mid realistic     True             2.0           2.008          4.581                5.800781                  0.163
+ matrix-high    matrix                                                           heavy mixed     True            25.0          24.637         27.426                6.230469                  0.154
+  matrix-low    matrix                                                           light mixed     True             0.0           0.154          2.887                5.386719                  0.158
+  matrix-mid    matrix                                                             mid mixed     True             4.0           3.259          5.931                5.687500                  0.153
+     mem-128    memory                                                   128 MiB working set     True            70.0          61.528         72.848              127.921875                  0.145
+mem-128-hold    memory                                                   128 MiB held 500 ms     True           573.0         563.758         74.146              133.105469                  0.148
+mem-224-hold    memory                       224 MiB held 500 ms (fits a 256 MiB Wasm limit)     True           623.0         608.974        125.007              229.406250                  0.163
+     mem-256    memory                                                   256 MiB working set     True           138.0         122.304        140.232              256.667969                  0.152
+mem-256-hold    memory 256 MiB held 500 ms (traps under a 256 MiB Wasm limit: used by smoke)     True           638.0         621.498        140.070              261.957031                  0.148
+      mem-32    memory                                                    32 MiB working set     True            19.0          16.159         20.813               36.222656                  0.145
+      mem-64    memory                                                    64 MiB working set     True            36.0          31.414         38.806               64.050781                  0.145
+ mem-64-hold    memory                                                    64 MiB held 500 ms     True           537.0         532.798         38.891               69.171875                  0.145
+  prime-aggr     prime                                           aggressor, multi-second CPU     True          2915.0        2914.356       2919.569                3.925781                  0.143
+  prime-high     prime                                                       ~250-500 ms CPU     True           351.0         350.351        353.404                3.195312                  0.144
+   prime-low     prime                                                           ~2-5 ms CPU     True             3.0           2.892          5.571                2.250000                  0.146
+   prime-mid     prime                                                         ~30-60 ms CPU     True            44.0          43.920         46.934                3.089844                  0.149
+{
+  "flavor": "stock",
+  "idle_wasmbox_mib_median": 5.94921875,
+  "idle_wasmbox_mib_max": 6.53125,
+  "idle_queue_proxy_mib_median": 7.298828125,
+  "suggested_exp06_B_mib": 3577
+}

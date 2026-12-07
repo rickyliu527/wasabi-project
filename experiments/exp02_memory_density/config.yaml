@@ -1,0 +1,48 @@
+# Exp02 — Memory overhead and density (spec §5)
+seed: 202
+repetitions: 3
+sample_interval_s: 1.0
+groups_under_test: [N, W, S, F]
+app_counts: [1, 10, 20, 50, 100]
+app_kinds: [hello, prime]          # alternate hello / light CPU per app
+active:
+  per_app_rps: 1.0                 # fixed low per-app rate; aggregate = n * per_app_rps
+  inputs: {hello: hello-0, prime: prime-low}
+idle_s: 60
+active_s: 120
+settle_s: 30
+slo: {p99_ms: 500, success_rate: 0.99}
+# Residency mode: N/W = 1 replica per app; S/F = exactly 1 shared pod (all apps).
+# CPU requests of per-app pods + sidecars = 10m+10m (2026-12-03, before formal runs): 4.05 free CPU on the node; with
+# 50m+25m, 100 apps (7.5 CPU) could not be scheduled and CPU — not memory — would bound the density search.
+residency:
+  N: {resources: {cpu_request: "10m", cpu_limit: "500m", mem_request: "32Mi", mem_limit: "128Mi"}}
+  W: {resources: {cpu_request: "10m", cpu_limit: "500m", mem_request: "64Mi", mem_limit: "256Mi"}}
+  S: {resources: {cpu_request: "2000m", cpu_limit: "4000m", mem_request: "2Gi", mem_limit: "6Gi"}}
+  F: {resources: {cpu_request: "2000m", cpu_limit: "4000m", mem_request: "2Gi", mem_limit: "6Gi"}}
+# Sustainable density under a fixed aggregate budget (namespace ResourceQuota, includes sidecars)
+budget:
+  quota: {requests.cpu: "4", requests.memory: "8Gi", limits.cpu: "8", limits.memory: "16Gi"}
+  search: {start: 10, max_apps: 2000, grow_factor: 2, bisect_resolution: 2}
+  per_app_pod:       # N/W: one pod per app (user + queue-proxy requests count against quota)
+    N: {cpu_request: "10m", cpu_limit: "100m", mem_request: "32Mi", mem_limit: "64Mi"}
+    W: {cpu_request: "10m", cpu_limit: "100m", mem_request: "64Mi", mem_limit: "128Mi"}
+  shared_pod:        # S/F: one pod holding all apps, sized to the whole budget minus its sidecar
+    S: {cpu_request: "3900m", cpu_limit: "7800m", mem_request: "8000Mi", mem_limit: "16000Mi"}
+    F: {cpu_request: "3900m", cpu_limit: "7800m", mem_request: "8000Mi", mem_limit: "16000Mi"}
+groups:
+  default: &base
+    scaling: {min_scale: 1, max_scale: 1, initial_scale: 1, metric: concurrency, window: "60s"}
+    annotations: &qp
+      queue.sidecar.serving.knative.dev/cpu-resource-request: "10m"
+      queue.sidecar.serving.knative.dev/cpu-resource-limit: "100m"
+      queue.sidecar.serving.knative.dev/memory-resource-request: "32Mi"
+      queue.sidecar.serving.knative.dev/memory-resource-limit: "64Mi"
+  N: *base
+  W: *base
+  S: *base
+  F:
+    scaling: {min_scale: 1, max_scale: 1, initial_scale: 1, metric: memory, window: "60s"}
+    annotations: *qp
+    superpod: {concurrent_resource_request: 6000, queue_depth_resource_units: 12000, resource_utilization_threshold: 10000}
+classes_for_headers: {memory_request: 32, cpu_quota: 500}

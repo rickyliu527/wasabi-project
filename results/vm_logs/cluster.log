@@ -1,0 +1,221 @@
+[2026-12-03T02:17:44+00:00] Oracle image iptables detected — allowing 10.244.0.0/16 and 10.96.0.0/12 before the default REJECTs
+cp: warning: behavior of -n is non-portable and may change in future; use --update=none instead
+[2026-12-03T02:17:44+00:00] + iptables -S INPUT
+-P INPUT ACCEPT
+-A INPUT -m state --state RELATED,ESTABLISHED -j ACCEPT
+-A INPUT -p icmp -j ACCEPT
+-A INPUT -i lo -j ACCEPT
+-A INPUT -p tcp -m state --state NEW -m tcp --dport 22 -j ACCEPT
+-A INPUT -s 10.244.0.0/16 -j ACCEPT
+-A INPUT -s 10.96.0.0/12 -j ACCEPT
+-A INPUT -j REJECT --reject-with icmp-host-prohibited
+[2026-12-03T02:17:44+00:00]   rc=0
+[2026-12-03T02:17:44+00:00] + iptables -S FORWARD
+-P FORWARD DROP
+-A FORWARD -j DOCKER-USER
+-A FORWARD -j DOCKER-FORWARD
+-A FORWARD -s 10.244.0.0/16 -j ACCEPT
+-A FORWARD -d 10.244.0.0/16 -j ACCEPT
+-A FORWARD -j REJECT --reject-with icmp-host-prohibited
+[2026-12-03T02:17:44+00:00]   rc=0
+[2026-12-03T02:17:44+00:00] + swapoff -a
+[2026-12-03T02:17:44+00:00]   rc=0
+[2026-12-03T02:17:44+00:00] + sysctl --system
+* Applying /usr/lib/sysctl.d/10-apparmor.conf ...
+* Applying /etc/sysctl.d/10-bufferbloat.conf ...
+* Applying /etc/sysctl.d/10-console-messages.conf ...
+* Applying /etc/sysctl.d/10-ipv6-privacy.conf ...
+* Applying /etc/sysctl.d/10-kernel-hardening.conf ...
+* Applying /etc/sysctl.d/10-magic-sysrq.conf ...
+* Applying /etc/sysctl.d/10-map-count.conf ...
+* Applying /etc/sysctl.d/10-network-security.conf ...
+* Applying /etc/sysctl.d/10-ptrace.conf ...
+* Applying /etc/sysctl.d/10-zeropage.conf ...
+* Applying /usr/lib/sysctl.d/50-pid-max.conf ...
+* Applying /etc/sysctl.d/99-cloudimg-ipv6.conf ...
+* Applying /etc/sysctl.d/99-k8s.conf ...
+* Applying /usr/lib/sysctl.d/99-protect-links.conf ...
+* Applying /etc/sysctl.d/99-sysctl.conf ...
+* Applying /etc/sysctl.d/scsi-log-level.conf ...
+* Applying /etc/sysctl.conf ...
+kernel.apparmor_restrict_unprivileged_userns = 1
+net.core.default_qdisc = fq_codel
+kernel.printk = 4 4 1 7
+net.ipv6.conf.all.use_tempaddr = 2
+net.ipv6.conf.default.use_tempaddr = 2
+kernel.kptr_restrict = 1
+kernel.sysrq = 176
+vm.max_map_count = 1048576
+net.ipv4.conf.default.rp_filter = 2
+net.ipv4.conf.all.rp_filter = 2
+kernel.yama.ptrace_scope = 1
+vm.mmap_min_addr = 65536
+kernel.pid_max = 4194304
+net.ipv6.conf.all.use_tempaddr = 0
+net.ipv6.conf.default.use_tempaddr = 0
+net.bridge.bridge-nf-call-iptables = 1
+net.bridge.bridge-nf-call-ip6tables = 1
+net.ipv4.ip_forward = 1
+fs.protected_fifos = 1
+fs.protected_hardlinks = 1
+fs.protected_regular = 2
+fs.protected_symlinks = 1
+dev.scsi.logging_level = 68
+[2026-12-03T02:17:44+00:00]   rc=0
+[2026-12-03T02:17:44+00:00] + systemctl restart containerd
+[2026-12-03T02:17:44+00:00]   rc=0
+[2026-12-03T02:17:44+00:00] + systemctl enable --now docker
+Synchronizing state of docker.service with SysV service script with /usr/lib/systemd/systemd-sysv-install.
+Executing: /usr/lib/systemd/systemd-sysv-install enable docker
+[2026-12-03T02:17:45+00:00]   rc=0
+[2026-12-03T02:17:45+00:00] + docker run -d --restart=always -p 127.0.0.1:5000:5000 --name wasabi-registry registry:2
+Unable to find image 'registry:2' locally
+2: Pulling from library/registry
+44cf07d57ee4: Pulling fs layer
+bbbdd6c6894b: Pulling fs layer
+8e82f80af0de: Pulling fs layer
+3493bf46cdec: Pulling fs layer
+6d464ea18732: Pulling fs layer
+3493bf46cdec: Waiting
+6d464ea18732: Waiting
+bbbdd6c6894b: Verifying Checksum
+bbbdd6c6894b: Download complete
+8e82f80af0de: Verifying Checksum
+8e82f80af0de: Download complete
+44cf07d57ee4: Verifying Checksum
+44cf07d57ee4: Download complete
+44cf07d57ee4: Pull complete
+bbbdd6c6894b: Pull complete
+8e82f80af0de: Pull complete
+3493bf46cdec: Verifying Checksum
+3493bf46cdec: Download complete
+6d464ea18732: Verifying Checksum
+6d464ea18732: Download complete
+3493bf46cdec: Pull complete
+6d464ea18732: Pull complete
+Digest: sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373
+Status: Downloaded newer image for registry:2
+333d9549620823b61e1f0970dd5ddf783e7a9c5feed300b3d158889c0f801075
+[2026-12-03T02:17:58+00:00]   rc=0
+[2026-12-03T02:17:58+00:00] + kubeadm init --config /tmp/kubeadm.yaml
+I1203 02:17:58.333991   15196 version.go:256] remote version is much newer: v1.37.3; falling back to: stable-1.30
+[init] Using Kubernetes version: v1.30.14
+[preflight] Running pre-flight checks
+[preflight] Pulling images required for setting up a Kubernetes cluster
+[preflight] This might take a minute or two, depending on the speed of your internet connection
+[preflight] You can also perform this action in beforehand using 'kubeadm config images pull'
+W1203 02:17:58.446594   15196 checks.go:844] detected that the sandbox image "registry.k8s.io/pause:3.8" of the container runtime is inconsistent with that used by kubeadm.It is recommended to use "registry.k8s.io/pause:3.9" as the CRI sandbox image.
+[certs] Using certificateDir folder "/etc/kubernetes/pki"
+[certs] Generating "ca" certificate and key
+[certs] Generating "apiserver" certificate and key
+[certs] apiserver serving cert is signed for DNS names [kubernetes kubernetes.default kubernetes.default.svc kubernetes.default.svc.cluster.local wasabi-exp-vm] and IPs [10.96.0.1 10.42.1.202]
+[certs] Generating "apiserver-kubelet-client" certificate and key
+[certs] Generating "front-proxy-ca" certificate and key
+[certs] Generating "front-proxy-client" certificate and key
+[certs] Generating "etcd/ca" certificate and key
+[certs] Generating "etcd/server" certificate and key
+[certs] etcd/server serving cert is signed for DNS names [localhost wasabi-exp-vm] and IPs [10.42.1.202 127.0.0.1 ::1]
+[certs] Generating "etcd/peer" certificate and key
+[certs] etcd/peer serving cert is signed for DNS names [localhost wasabi-exp-vm] and IPs [10.42.1.202 127.0.0.1 ::1]
+[certs] Generating "etcd/healthcheck-client" certificate and key
+[certs] Generating "apiserver-etcd-client" certificate and key
+[certs] Generating "sa" key and public key
+[kubeconfig] Using kubeconfig folder "/etc/kubernetes"
+[kubeconfig] Writing "admin.conf" kubeconfig file
+[kubeconfig] Writing "super-admin.conf" kubeconfig file
+[kubeconfig] Writing "kubelet.conf" kubeconfig file
+[kubeconfig] Writing "controller-manager.conf" kubeconfig file
+[kubeconfig] Writing "scheduler.conf" kubeconfig file
+[etcd] Creating static Pod manifest for local etcd in "/etc/kubernetes/manifests"
+[control-plane] Using manifest folder "/etc/kubernetes/manifests"
+[control-plane] Creating static Pod manifest for "kube-apiserver"
+[control-plane] Creating static Pod manifest for "kube-controller-manager"
+[control-plane] Creating static Pod manifest for "kube-scheduler"
+[kubelet-start] Writing kubelet environment file with flags to file "/var/lib/kubelet/kubeadm-flags.env"
+[kubelet-start] Writing kubelet configuration to file "/var/lib/kubelet/config.yaml"
+[kubelet-start] Starting the kubelet
+[wait-control-plane] Waiting for the kubelet to boot up the control plane as static Pods from directory "/etc/kubernetes/manifests"
+[kubelet-check] Waiting for a healthy kubelet at http://127.0.0.1:10248/healthz. This can take up to 4m0s
+[kubelet-check] The kubelet is healthy after 501.540398ms
+[api-check] Waiting for a healthy API server. This can take up to 4m0s
+[api-check] The API server is healthy after 4.501133393s
+[upload-config] Storing the configuration used in ConfigMap "kubeadm-config" in the "kube-system" Namespace
+[kubelet] Creating a ConfigMap "kubelet-config" in namespace kube-system with the configuration for the kubelets in the cluster
+[upload-certs] Skipping phase. Please see --upload-certs
+[mark-control-plane] Marking the node wasabi-exp-vm as control-plane by adding the labels: [node-role.kubernetes.io/control-plane node.kubernetes.io/exclude-from-external-load-balancers]
+[mark-control-plane] Marking the node wasabi-exp-vm as control-plane by adding the taints [node-role.kubernetes.io/control-plane:NoSchedule]
+[bootstrap-token] Using token: w7hims.hq7wxjnv3kvo5vwv
+[bootstrap-token] Configuring bootstrap tokens, cluster-info ConfigMap, RBAC Roles
+[bootstrap-token] Configured RBAC rules to allow Node Bootstrap tokens to get nodes
+[bootstrap-token] Configured RBAC rules to allow Node Bootstrap tokens to post CSRs in order for nodes to get long term certificate credentials
+[bootstrap-token] Configured RBAC rules to allow the csrapprover controller automatically approve CSRs from a Node Bootstrap Token
+[bootstrap-token] Configured RBAC rules to allow certificate rotation for all node client certificates in the cluster
+[bootstrap-token] Creating the "cluster-info" ConfigMap in the "kube-public" namespace
+[kubelet-finalize] Updating "/etc/kubernetes/kubelet.conf" to point to a rotatable kubelet client certificate and key
+[addons] Applied essential addon: CoreDNS
+[addons] Applied essential addon: kube-proxy
+
+Your Kubernetes control-plane has initialized successfully!
+
+To start using your cluster, you need to run the following as a regular user:
+
+  mkdir -p $HOME/.kube
+  sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
+  sudo chown $(id -u):$(id -g) $HOME/.kube/config
+
+Alternatively, if you are the root user, you can run:
+
+  export KUBECONFIG=/etc/kubernetes/admin.conf
+
+You should now deploy a pod network to the cluster.
+Run "kubectl apply -f [podnetwork].yaml" with one of the options listed at:
+  https://kubernetes.io/docs/concepts/cluster-administration/addons/
+
+Then you can join any number of worker nodes by running the following on each as root:
+
+kubeadm join 10.42.1.202:6443 --token w7hims.hq7wxjnv3kvo5vwv \
+	--discovery-token-ca-cert-hash sha256:46cc6c2a3baac528b03cf3a0392f329842c05eb7ad455fd3c15d5feec62b8eb8 
+[2026-12-03T02:18:20+00:00]   rc=0
+[2026-12-03T02:18:20+00:00] + kubectl taint nodes --all node-role.kubernetes.io/control-plane-
+node/wasabi-exp-vm untainted
+[2026-12-03T02:18:20+00:00]   rc=0
+[2026-12-03T02:18:20+00:00] + kubectl apply -f https://github.com/flannel-io/flannel/releases/download/v0.25.7/kube-flannel.yml
+namespace/kube-flannel created
+serviceaccount/flannel created
+clusterrole.rbac.authorization.k8s.io/flannel created
+clusterrolebinding.rbac.authorization.k8s.io/flannel created
+configmap/kube-flannel-cfg created
+daemonset.apps/kube-flannel-ds created
+[2026-12-03T02:18:20+00:00]   rc=0
+[2026-12-03T02:18:20+00:00] + kubectl wait --for=condition=Ready node --all --timeout=300s
+node/wasabi-exp-vm condition met
+[2026-12-03T02:18:52+00:00]   rc=0
+[2026-12-03T02:18:52+00:00] + kubectl create namespace wasabi-exp
+namespace/wasabi-exp created
+[2026-12-03T02:18:52+00:00]   rc=0
+[2026-12-03T02:18:52+00:00] + kubectl apply -f /home/ubuntu/w/wasabi-project/deployment/base/storage.yaml
+persistentvolume/wasm-cgroup-pv created
+persistentvolumeclaim/wasm-cgroup-pv-claim created
+persistentvolume/wasmws-wasm-pv created
+persistentvolumeclaim/wasmws-wasm-pvc created
+[2026-12-03T02:18:53+00:00]   rc=0
+[2026-12-03T02:18:53+00:00] + kubectl -n wasabi-exp wait --for=jsonpath={.status.phase}=Bound pvc --all --timeout=120s
+persistentvolumeclaim/wasm-cgroup-pv-claim condition met
+persistentvolumeclaim/wasmws-wasm-pvc condition met
+[2026-12-03T02:18:53+00:00]   rc=0
+[2026-12-03T02:18:53+00:00] + kubectl get nodes -o wide
+NAME            STATUS   ROLES           AGE   VERSION    INTERNAL-IP   EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION      CONTAINER-RUNTIME
+wasabi-exp-vm   Ready    control-plane   36s   v1.30.14   10.42.1.202   <none>        Ubuntu 24.04.5 LTS   7.0.0-1013-oracle   containerd://1.7.29
+[2026-12-03T02:18:53+00:00]   rc=0
+[2026-12-03T02:18:53+00:00] + kubectl get pods -A
+NAMESPACE      NAME                                    READY   STATUS              RESTARTS   AGE
+kube-flannel   kube-flannel-ds-wmbs6                   0/1     Init:1/2            0          15s
+kube-system    coredns-55cb58b774-4mj8k                0/1     ContainerCreating   0          14s
+kube-system    coredns-55cb58b774-t6jgd                0/1     ContainerCreating   0          14s
+kube-system    etcd-wasabi-exp-vm                      1/1     Running             0          34s
+kube-system    kube-apiserver-wasabi-exp-vm            1/1     Running             0          34s
+kube-system    kube-controller-manager-wasabi-exp-vm   1/1     Running             0          34s
+kube-system    kube-proxy-h9fmr                        1/1     Running             0          15s
+kube-system    kube-scheduler-wasabi-exp-vm            1/1     Running             0          34s
+[2026-12-03T02:18:53+00:00]   rc=0
+[2026-12-03T02:18:53+00:00] cluster ready: context kubernetes-admin@wasabi, namespace wasabi-exp, reserved CPUs 6-7 for client

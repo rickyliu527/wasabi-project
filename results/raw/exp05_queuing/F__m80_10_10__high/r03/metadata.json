@@ -1,0 +1,220 @@
+{
+  "experiment": "exp05_queuing",
+  "case": "F__m80_10_10__high",
+  "run_id": "r03",
+  "start": "2026-12-06T17:15:09.557+00:00",
+  "end": "2026-12-06T17:17:45.584+00:00",
+  "seed": 505,
+  "config_hash": "56b00581ca368c81",
+  "git": {
+    "wasabi": "20130855e729179aafe2668667081c20b3b96802",
+    "wasmbox": "153a705340752c72a4495d6c569337efa7b384cc",
+    "fork": "3b9d00f56ec6451034fb0d85731ece0869cfedcc",
+    "project": "HEAD"
+  },
+  "validity": "valid",
+  "invalid_reason": null,
+  "case_params": {
+    "id": "F__m80_10_10__high",
+    "group": "F",
+    "variant": "F",
+    "family": "replay",
+    "mix": "m80_10_10",
+    "level": "high",
+    "flavor": "fork"
+  },
+  "cluster": {
+    "context": "kubernetes-admin@wasabi",
+    "namespace": "wasabi-exp",
+    "knative_flavor": "fork",
+    "knative_images": {
+      "controller": "localhost:5000/knative-fork/controller-f6fdb41c6acbc726e29a3104ff2ef720@sha256:5cd4e0548ad2ede279c776d7af5b3be25a525bdac78f10fa2f71d9af7a00ff1b",
+      "autoscaler": "localhost:5000/knative-fork/autoscaler-12c0fa24db31956a7cfa673210e4fa13@sha256:e8df38b91ac7130deddb460d9dab7919c2895d8a412e892d62eb927c9c11f437",
+      "activator": "localhost:5000/knative-fork/activator-ecd51ca5034883acbe737fde417a3d86@sha256:9951187fcf446ad259f70f4d00a413885663095c58da5ad42b003b8509384e3a",
+      "webhook": "localhost:5000/knative-fork/webhook-261c6506fca17bc41be50b3461f98f1c@sha256:28d6660e1bd3a2b0ac8b7b4b4eb94dce3ce3ef0fd9a5c2ca01007bda85b74bca",
+      "queue-proxy": "localhost:5000/knative-fork/queue-39be6f1d08a095bd076a71d288d295b6@sha256:939fc3986083289a45a044b6d6e91f1ac2bc092a7be5e7be7db01a4f61b09395"
+    },
+    "node": "wasabi-exp-vm",
+    "node_info": {
+      "architecture": "amd64",
+      "bootID": "26ebb0a5-4cec-4b96-b33d-f9588262ab15",
+      "containerRuntimeVersion": "containerd://1.7.29",
+      "kernelVersion": "7.0.0-1013-oracle",
+      "kubeProxyVersion": "v1.30.14",
+      "kubeletVersion": "v1.30.14",
+      "machineID": "6b78636625d5425f981998fba47d7e85",
+      "operatingSystem": "linux",
+      "osImage": "Ubuntu 24.04.5 LTS",
+      "systemUUID": "6b786366-25d5-425f-9819-98fba47d7e85"
+    },
+    "node_capacity": {
+      "cpu": "8",
+      "ephemeral-storage": "100476656Ki",
+      "hugepages-1Gi": "0",
+      "hugepages-2Mi": "0",
+      "memory": "32855680Ki",
+      "pods": "400"
+    },
+    "node_allocatable": {
+      "cpu": "6",
+      "ephemeral-storage": "100476656Ki",
+      "hugepages-1Gi": "0",
+      "hugepages-2Mi": "0",
+      "memory": "31807104Ki",
+      "pods": "400"
+    }
+  },
+  "module_sha256": {
+    "app000": "3f34962dff2b71361c223e320b1fcb99ecc07e4b2752ae9f287dd44fb382cb18",
+    "app001": "3f34962dff2b71361c223e320b1fcb99ecc07e4b2752ae9f287dd44fb382cb18",
+    "app002": "b8475d3ec58544e9a66155428168a209f266ed8f948ce5718ab7793025393ee2",
+    "app003": "3f34962dff2b71361c223e320b1fcb99ecc07e4b2752ae9f287dd44fb382cb18",
+    "app004": "3f34962dff2b71361c223e320b1fcb99ecc07e4b2752ae9f287dd44fb382cb18",
+    "app005": "b8475d3ec58544e9a66155428168a209f266ed8f948ce5718ab7793025393ee2"
+  },
+  "services": [
+    "f-shared"
+  ],
+  "group_spec": {
+    "group": "F",
+    "apps": [
+      {
+        "app_id": "app000",
+        "kind": "prime",
+        "class": "light"
+      },
+      {
+        "app_id": "app001",
+        "kind": "prime",
+        "class": "cpu_heavy"
+      },
+      {
+        "app_id": "app002",
+        "kind": "memory",
+        "class": "mem_heavy"
+      },
+      {
+        "app_id": "app003",
+        "kind": "prime",
+        "class": "light"
+      },
+      {
+        "app_id": "app004",
+        "kind": "prime",
+        "class": "cpu_heavy"
+      },
+      {
+        "app_id": "app005",
+        "kind": "memory",
+        "class": "mem_heavy"
+      }
+    ],
+    "resources": {
+      "cpu_request": "2000m",
+      "cpu_limit": "4000m",
+      "mem_request": "512Mi",
+      "mem_limit": "1Gi"
+    },
+    "scaling": {
+      "min_scale": 1,
+      "max_scale": 1,
+      "initial_scale": 1,
+      "metric": "memory",
+      "target": null,
+      "target_utilization": null,
+      "container_concurrency": 0,
+      "window": "60s",
+      "panic_window_pct": 10.0,
+      "panic_threshold_pct": 200.0,
+      "retention": "0s",
+      "target_burst_capacity": null
+    },
+    "superpod": {
+      "concurrent_resource_request": 768,
+      "queue_depth_resource_units": 1536,
+      "resource_utilization_threshold": 3
+    },
+    "wasmbox": {
+      "honor_resource_headers": true,
+      "per_request_cgroup": true,
+      "eager_free": true,
+      "log_level": "info",
+      "reporting_period_ms": 50,
+      "metrics_window": 5,
+      "memory_limit_mb": 650000
+    },
+    "run_label": "r03",
+    "extra_annotations": {
+      "queue.sidecar.serving.knative.dev/cpu-resource-request": "50m",
+      "queue.sidecar.serving.knative.dev/cpu-resource-limit": "200m",
+      "queue.sidecar.serving.knative.dev/memory-resource-request": "32Mi",
+      "queue.sidecar.serving.knative.dev/memory-resource-limit": "64Mi"
+    },
+    "shared_name": null
+  },
+  "routing": {
+    "app000": {
+      "service": "f-shared",
+      "path": "/app000.cwasm",
+      "host": "f-shared.wasabi-exp.wasabi.local"
+    },
+    "app001": {
+      "service": "f-shared",
+      "path": "/app001.cwasm",
+      "host": "f-shared.wasabi-exp.wasabi.local"
+    },
+    "app002": {
+      "service": "f-shared",
+      "path": "/app002.cwasm",
+      "host": "f-shared.wasabi-exp.wasabi.local"
+    },
+    "app003": {
+      "service": "f-shared",
+      "path": "/app003.cwasm",
+      "host": "f-shared.wasabi-exp.wasabi.local"
+    },
+    "app004": {
+      "service": "f-shared",
+      "path": "/app004.cwasm",
+      "host": "f-shared.wasabi-exp.wasabi.local"
+    },
+    "app005": {
+      "service": "f-shared",
+      "path": "/app005.cwasm",
+      "host": "f-shared.wasabi-exp.wasabi.local"
+    }
+  },
+  "pod_ready_wait_s": 0.0,
+  "restarts_before_measure": {
+    "queue-proxy": 0,
+    "user-container": 0
+  },
+  "pod_ip": "10.244.0.117",
+  "pod_uid": "50fe9e27-ec6f-42fc-9d7f-590bd5626cb2",
+  "queue_poll": {
+    "samples": 599,
+    "errors": 0
+  },
+  "restarts_after_measure": {
+    "queue-proxy": 0,
+    "user-container": 0
+  },
+  "replica_changed_during_measure": false,
+  "result": {
+    "loadgen": {
+      "t0_unix": 1796577345.5367322,
+      "offered": 1920,
+      "sent": 1920,
+      "dropped": 0,
+      "completed": 1920,
+      "failed_transport_or_timeout": 0,
+      "http_errors": 1,
+      "correct": 1919,
+      "conservation_ok": true,
+      "max_send_lag_ms": 4.684,
+      "client_nofile_soft": 1048576
+    },
+    "container_concurrency": null
+  },
+  "collector_samples": 156
+}

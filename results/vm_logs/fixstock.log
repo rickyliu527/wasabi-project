@@ -1,0 +1,20 @@
+allstock rc=0 at Sat Dec  5 01:00:40 UTC 2026
+.venv/bin/python -m pytest -q tests
+...........................                                              [100%]
+27 passed in 10.88s
+taskset -c 6-7 .venv/bin/python experiments/exp03_throughput/run.py --flavor stock --case rps0500 --rerun
+Traceback (most recent call last):
+  File "/home/ubuntu/w/wasabi-project/experiments/exp03_throughput/run.py", line 88, in <module>
+    sys.exit(Exp03().main())
+             ^^^^^^^^^^^^^^
+  File "/home/ubuntu/w/wasabi-project/lib/wasabi_exp/harness.py", line 85, in main
+    ok = self._one(rd, c)
+         ^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/w/wasabi-project/lib/wasabi_exp/harness.py", line 126, in _one
+    kube.delete_run_resources()
+  File "/home/ubuntu/w/wasabi-project/lib/wasabi_exp/kube.py", line 154, in delete_run_resources
+    self.wait_no_managed_pods(300)
+  File "/home/ubuntu/w/wasabi-project/lib/wasabi_exp/kube.py", line 166, in wait_no_managed_pods
+    time.sleep(2)
+KeyboardInterrupt
+make: *** [Makefile:51: exp03] Interrupt

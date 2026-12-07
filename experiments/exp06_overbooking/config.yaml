@@ -1,0 +1,45 @@
+# Exp06 — Resource overbooking (spec §9)
+seed: 606
+repetitions: 3
+sample_interval_s: 1.0
+pod: {cpu_request: "2000m", cpu_limit: "4000m", mem_request: "2Gi", mem_limit: "4Gi"}   # outer limit never changes
+mem_limit_mib: 4096
+# B = mem_limit - idle WasmBox+runtime overhead (measured by pilot) - safety reserve. Frozen before formal runs.
+budget_B_mib: 3577          # pilot 2026-12-03: 4096 - 6.6 (idle WasmBox max, rounded up to 7) - 512 (reserve)
+ratios: [1.0, 1.25, 1.5, 2.0, 3.0]
+queue_depth_rule: "2*capacity"          # static runs
+queue_sensitivity_fixed_depth_factor: 6 # extra cases: depth fixed at 6*B for every ratio (isolates queue-depth effect)
+cpu_gate_threshold_cores: 10000          # held constant for all ratios (gate off; Exp05 studies the gate)
+declared_mib: 256
+scenarios:
+  low_actual:   {actual_inputs: [mem-64-hold],                          pattern: steady}
+  staggered:    {actual_inputs: [mem-64-hold, mem-128-hold, mem-224-hold], pattern: staggered}
+  synchronized: {actual_inputs: [mem-224-hold],                         pattern: synchronized}
+n_apps: 6
+offered_concurrency_target: 36     # ≈ 36 x 256 MiB declared → admission pressure ≈ 2.8 x B (crosses B for all r ≤ 2.0)
+burst: {cycle_s: 20, burst_s: 6, high_rps: 60, low_rps: 6}
+measure_s: 180
+warmup_s: 20
+request_timeout_s: 60
+host_safety: {min_mem_available_mib: 4096, check_interval_s: 1}
+slo: {p99_ms: 2000, success_rate: 0.99}   # memory-hold workload (500 ms hold) → SLO defined per workload a priori
+dynamic:     # frozen after pilot (policy.PolicyConfig fields)
+  r_init: 1.0
+  r_min: 1.0
+  r_max: 3.0
+  step_up: 0.25
+  step_down: 0.5
+  low: 0.60
+  high: 0.80
+  need_windows: 3
+  cooldown_windows: 2
+  ewma_alpha: 0.5
+  period_s: 5.0
+groups:
+  F:
+    scaling: {min_scale: 1, max_scale: 1, initial_scale: 1, metric: memory, window: "60s"}
+    annotations:
+      queue.sidecar.serving.knative.dev/cpu-resource-request: "50m"
+      queue.sidecar.serving.knative.dev/cpu-resource-limit: "200m"
+      queue.sidecar.serving.knative.dev/memory-resource-request: "32Mi"
+      queue.sidecar.serving.knative.dev/memory-resource-limit: "64Mi"

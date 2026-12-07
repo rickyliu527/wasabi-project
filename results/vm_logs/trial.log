@@ -1,0 +1,56 @@
++ for spec in "exp01 S__hello-0__new_module" "exp02 residency__N__n010" "exp03 S__cpu__rps0050" "exp04 N__repeated5" "exp05 S-fair__m10_10_80__low" "exp07 quota_microbench_nocg__S" "exp08 S__independent"
++ set -- exp01 S__hello-0__new_module
++ make exp01 'ARGS=--flavor stock --runs 1 --case S__hello-0__new_module'
+taskset -c 6-7 .venv/bin/python experiments/exp01_cold_start/run.py --flavor stock --runs 1 --case S__hello-0__new_module
+[exp01_cold_start] valid=1 invalid/failed=0 skipped(resume)=0
++ echo 'TRIAL exp01 rc=0'
+TRIAL exp01 rc=0
++ for spec in "exp01 S__hello-0__new_module" "exp02 residency__N__n010" "exp03 S__cpu__rps0050" "exp04 N__repeated5" "exp05 S-fair__m10_10_80__low" "exp07 quota_microbench_nocg__S" "exp08 S__independent"
++ set -- exp02 residency__N__n010
++ make exp02 'ARGS=--flavor stock --runs 1 --case residency__N__n010'
+taskset -c 6-7 .venv/bin/python experiments/exp02_memory_density/run.py --flavor stock --runs 1 --case residency__N__n010
+[exp02_memory_density] valid=1 invalid/failed=0 skipped(resume)=0
++ echo 'TRIAL exp02 rc=0'
+TRIAL exp02 rc=0
++ for spec in "exp01 S__hello-0__new_module" "exp02 residency__N__n010" "exp03 S__cpu__rps0050" "exp04 N__repeated5" "exp05 S-fair__m10_10_80__low" "exp07 quota_microbench_nocg__S" "exp08 S__independent"
++ set -- exp03 S__cpu__rps0050
++ make exp03 'ARGS=--flavor stock --runs 1 --case S__cpu__rps0050'
+taskset -c 6-7 .venv/bin/python experiments/exp03_throughput/run.py --flavor stock --runs 1 --case S__cpu__rps0050
+[exp03_throughput] valid=1 invalid/failed=0 skipped(resume)=0
++ echo 'TRIAL exp03 rc=0'
+TRIAL exp03 rc=0
++ for spec in "exp01 S__hello-0__new_module" "exp02 residency__N__n010" "exp03 S__cpu__rps0050" "exp04 N__repeated5" "exp05 S-fair__m10_10_80__low" "exp07 quota_microbench_nocg__S" "exp08 S__independent"
++ set -- exp04 N__repeated5
++ make exp04 'ARGS=--flavor stock --runs 1 --case N__repeated5'
+taskset -c 6-7 .venv/bin/python experiments/exp04_autoscaling/run.py --flavor stock --runs 1 --case N__repeated5
+[exp04_autoscaling] valid=1 invalid/failed=0 skipped(resume)=0
++ echo 'TRIAL exp04 rc=0'
+TRIAL exp04 rc=0
++ for spec in "exp01 S__hello-0__new_module" "exp02 residency__N__n010" "exp03 S__cpu__rps0050" "exp04 N__repeated5" "exp05 S-fair__m10_10_80__low" "exp07 quota_microbench_nocg__S" "exp08 S__independent"
++ set -- exp05 S-fair__m10_10_80__low
++ make exp05 'ARGS=--flavor stock --runs 1 --case S-fair__m10_10_80__low'
+taskset -c 6-7 .venv/bin/python experiments/exp05_queuing/run.py --flavor stock --runs 1 --case S-fair__m10_10_80__low
+[exp05_queuing] S-fair__m10_10_80__low/r01 INVALID: 'Event' object is not callable
+[exp05_queuing] valid=0 invalid/failed=1 skipped(resume)=0
+make: *** [Makefile:55: exp05] Error 2
++ echo 'TRIAL exp05 rc=2'
+TRIAL exp05 rc=2
++ for spec in "exp01 S__hello-0__new_module" "exp02 residency__N__n010" "exp03 S__cpu__rps0050" "exp04 N__repeated5" "exp05 S-fair__m10_10_80__low" "exp07 quota_microbench_nocg__S" "exp08 S__independent"
++ set -- exp07 quota_microbench_nocg__S
++ make exp07 'ARGS=--flavor stock --runs 1 --case quota_microbench_nocg__S'
+taskset -c 6-7 .venv/bin/python experiments/exp07_isolation/run.py --flavor stock --runs 1 --case quota_microbench_nocg__S
+[exp07_isolation] valid=1 invalid/failed=0 skipped(resume)=0
++ echo 'TRIAL exp07 rc=0'
+TRIAL exp07 rc=0
++ for spec in "exp01 S__hello-0__new_module" "exp02 residency__N__n010" "exp03 S__cpu__rps0050" "exp04 N__repeated5" "exp05 S-fair__m10_10_80__low" "exp07 quota_microbench_nocg__S" "exp08 S__independent"
++ set -- exp08 S__independent
++ make exp08 'ARGS=--flavor stock --runs 1 --case S__independent'
+.venv/bin/python experiments/exp08_correlation/make_traces.py
+uniform      requests=24000 agg_mean=40.0 agg_peak=40 sum_peaks=40 cv=0.000 pearson=nan
+independent  requests=24000 agg_mean=40.0 agg_peak=55 sum_peaks=160 cv=0.292 pearson=-0.004
+correlated   requests=24000 agg_mean=40.0 agg_peak=160 sum_peaks=160 cv=1.342 pearson=0.982
+azure        requests=2625 agg_mean=4.4 agg_peak=23 sum_peaks=60 cv=0.860 pearson=0.001
+taskset -c 6-7 .venv/bin/python experiments/exp08_correlation/run.py --flavor stock --runs 1 --case S__independent
+[exp08_correlation] valid=1 invalid/failed=0 skipped(resume)=0
++ echo 'TRIAL exp08 rc=0'
+TRIAL exp08 rc=0

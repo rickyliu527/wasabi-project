@@ -1,0 +1,55 @@
+diff --git a/internal/config/config.go b/internal/config/config.go
+index cc50870..9f25b18 100644
+--- a/internal/config/config.go
++++ b/internal/config/config.go
+@@ -22,6 +22,9 @@ type WebServerConfig struct {
+ 	// [wasabi-repro P3] opt-out of per-request threaded cgroups (Exp07 scenario II).
+ 	// Default true == upstream behaviour.
+ 	PerRequestCgroup bool `env:"PER_REQUEST_CGROUP" env-default:"true"`
++	// [wasabi-repro P5] free wasmtime engine/module/linker/store right after each invocation instead of
++	// waiting for Go finalizers (Go GC cannot see C-allocated linear memory, so it accumulated until OOM).
++	EagerFree bool `env:"WASM_EAGER_FREE" env-default:"false"`
+ }
+ 
+ type HealthCheckConfig struct {
+diff --git a/internal/http_server/server.go b/internal/http_server/server.go
+index ca9c1f6..d2e6e01 100644
+--- a/internal/http_server/server.go
++++ b/internal/http_server/server.go
+@@ -266,6 +266,9 @@ func (ws *WebServer) RunWasmtime(handlerID, requestID, wasmFile string, wasmModu
+ 	beforeEngine := time.Now()
+ 	engine := wasmtime.NewEngine()
+ 	timings["Wasmbox-Engine-Us"] = usSince(beforeEngine)
++	if ws.Config.EagerFree { // [wasabi-repro P5] deferred closes run LIFO: store, linker, module, engine
++		defer engine.Close()
++	}
+ 
+ 	slog.Debug("Loaded engine", "handler_id", strconv.Itoa(syscall.Gettid()), "memory_limit", maxMemory)
+ 
+@@ -275,10 +278,16 @@ func (ws *WebServer) RunWasmtime(handlerID, requestID, wasmFile string, wasmModu
+ 	if err != nil {
+ 		return WasmThreadResult{Output: "", Err: err, Timings: timings}
+ 	}
++	if ws.Config.EagerFree { // [wasabi-repro P5]
++		defer module.Close()
++	}
+ 	slog.Debug("Created module", "handler_id", strconv.Itoa(syscall.Gettid()), "memory_limit", maxMemory, "time", time.Since(beforeModuleCreation))
+ 
+ 	// Create a linker with WASI functions defined within it
+ 	linker := wasmtime.NewLinker(engine)
++	if ws.Config.EagerFree { // [wasabi-repro P5]
++		defer linker.Close()
++	}
+ 	err = linker.DefineWasi()
+ 	if err != nil {
+ 		return WasmThreadResult{Output: "", Err: err}
+@@ -288,6 +297,9 @@ func (ws *WebServer) RunWasmtime(handlerID, requestID, wasmFile string, wasmModu
+ 	wasiConfig.SetStdoutFile(stdoutPath)
+ 	wasiConfig.SetStdinFile(stdinPath)
+ 	store := wasmtime.NewStore(engine)
++	if ws.Config.EagerFree { // [wasabi-repro P5] frees the linear memory (munmap)
++		defer store.Close()
++	}
+ 	store.SetWasi(wasiConfig)
+ 
+ 	// Limit the WASM thread's linear memory usage (in bytes)

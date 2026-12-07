@@ -1,0 +1,16 @@
+# Group N image: native Rust HTTP server with the same workload code.
+FROM rust:1.83-bookworm AS builder
+WORKDIR /src
+COPY . .
+RUN cargo build --release -p native-server
+
+FROM debian:bookworm-slim
+# tini as PID 1: the std-only server installs no signal handler, and the kernel ignores SIGTERM with default
+# disposition for a namespace's PID 1 → pods sat in Terminating for the full 300 s grace period (exp01 trial,
+# 2026-12-03). tini forwards SIGTERM so the server exits immediately, like the Go WasmBox does.
+RUN apt-get update && apt-get install -y --no-install-recommends tini && rm -rf /var/lib/apt/lists/*
+COPY --from=builder /src/target/release/native-server /usr/local/bin/native-server
+ENV PORT=8080
+EXPOSE 8080
+ENTRYPOINT ["/usr/bin/tini", "--"]
+CMD ["/usr/local/bin/native-server"]

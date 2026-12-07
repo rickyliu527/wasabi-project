@@ -1,0 +1,627 @@
+exp,case,run,validity,n_req,n_err,top_errors,restarts,last_term
+exp01_cold_start,F__hello-0__new_module,r01,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,F__hello-0__new_module,r02,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,F__hello-0__new_module,r03,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,F__hello-0__new_module,r04,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,F__hello-0__pod_cold,r01,valid,25,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,F__hello-0__pod_cold,r02,valid,25,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,F__hello-0__pod_cold,r03,valid,25,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,F__hello-0__pod_cold,r04,valid,25,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,F__hello-0__warm,r01,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,F__hello-0__warm,r02,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,F__hello-0__warm,r03,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,F__hello-0__warm,r04,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,F__prime-low__new_module,r01,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,F__prime-low__new_module,r02,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,F__prime-low__new_module,r03,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,F__prime-low__new_module,r04,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,F__prime-low__pod_cold,r01,valid,25,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,F__prime-low__pod_cold,r02,valid,25,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,F__prime-low__pod_cold,r03,valid,25,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,F__prime-low__pod_cold,r04,valid,25,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,F__prime-low__warm,r01,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,F__prime-low__warm,r02,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,F__prime-low__warm,r03,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,F__prime-low__warm,r04,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,N__hello-0__pod_cold,r01,valid,25,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,N__hello-0__pod_cold,r02,valid,25,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,N__hello-0__pod_cold,r03,valid,25,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,N__hello-0__pod_cold,r04,valid,25,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,N__hello-0__warm,r01,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,N__hello-0__warm,r02,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,N__hello-0__warm,r03,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,N__hello-0__warm,r04,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,N__prime-low__pod_cold,r01,valid,25,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,N__prime-low__pod_cold,r02,valid,25,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,N__prime-low__pod_cold,r03,valid,25,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,N__prime-low__pod_cold,r04,valid,25,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,N__prime-low__warm,r01,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,N__prime-low__warm,r02,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,N__prime-low__warm,r03,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,N__prime-low__warm,r04,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,S__hello-0__new_module,r01,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,S__hello-0__new_module,r02,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,S__hello-0__new_module,r03,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,S__hello-0__new_module,r04,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,S__hello-0__pod_cold,r01,valid,25,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,S__hello-0__pod_cold,r02,valid,25,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,S__hello-0__pod_cold,r03,valid,25,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,S__hello-0__pod_cold,r04,valid,25,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,S__hello-0__warm,r01,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,S__hello-0__warm,r02,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,S__hello-0__warm,r03,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,S__hello-0__warm,r04,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,S__prime-low__new_module,r01,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,S__prime-low__new_module,r02,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,S__prime-low__new_module,r03,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,S__prime-low__new_module,r04,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,S__prime-low__pod_cold,r01,valid,25,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,S__prime-low__pod_cold,r02,valid,25,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,S__prime-low__pod_cold,r03,valid,25,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,S__prime-low__pod_cold,r04,valid,25,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,S__prime-low__warm,r01,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,S__prime-low__warm,r02,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,S__prime-low__warm,r03,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,S__prime-low__warm,r04,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,W__hello-0__pod_cold,r01,valid,25,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,W__hello-0__pod_cold,r02,valid,25,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,W__hello-0__pod_cold,r03,valid,25,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,W__hello-0__pod_cold,r04,valid,25,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,W__hello-0__warm,r01,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,W__hello-0__warm,r02,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,W__hello-0__warm,r03,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,W__hello-0__warm,r04,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,W__prime-low__pod_cold,r01,valid,25,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,W__prime-low__pod_cold,r02,valid,25,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,W__prime-low__pod_cold,r03,valid,25,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,W__prime-low__pod_cold,r04,valid,25,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,W__prime-low__warm,r01,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,W__prime-low__warm,r02,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,W__prime-low__warm,r03,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp01_cold_start,W__prime-low__warm,r04,valid,26,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__F__n001,r01,valid,120,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__F__n001,r02,valid,120,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__F__n001,r03,valid,120,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__F__n010,r01,valid,1200,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__F__n010,r02,valid,1200,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__F__n010,r03,valid,1200,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__F__n020,r01,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__F__n020,r02,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__F__n020,r03,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__F__n050,r01,valid,6000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__F__n050,r02,valid,6000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__F__n050,r03,valid,6000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__F__n100,r01,valid,12000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__F__n100,r02,valid,12000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__F__n100,r03,valid,12000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__N__n001,r01,valid,120,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__N__n001,r02,valid,120,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__N__n001,r03,valid,120,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__N__n010,r01,valid,1200,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__N__n010,r02,valid,1200,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__N__n010,r03,valid,1200,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__N__n020,r01,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__N__n020,r02,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__N__n020,r03,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__N__n050,r01,valid,6000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__N__n050,r02,valid,6000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__N__n050,r03,valid,6000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__N__n100,r01,valid,12000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__N__n100,r02,valid,12000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__N__n100,r03,valid,12000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__S__n001,r01,valid,120,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__S__n001,r02,valid,120,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__S__n001,r03,valid,120,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__S__n010,r01,valid,1200,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__S__n010,r02,valid,1200,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__S__n010,r03,valid,1200,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__S__n020,r01,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__S__n020,r02,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__S__n020,r03,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__S__n050,r01,valid,6000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__S__n050,r02,valid,6000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__S__n050,r03,valid,6000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__S__n100,r01,valid,12000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__S__n100,r02,valid,12000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__S__n100,r03,valid,12000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__W__n001,r01,valid,120,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__W__n001,r02,valid,120,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__W__n001,r03,valid,120,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__W__n010,r01,valid,1200,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__W__n010,r02,valid,1200,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__W__n010,r03,valid,1200,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__W__n020,r01,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__W__n020,r02,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__W__n020,r03,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__W__n050,r01,valid,6000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__W__n050,r02,valid,6000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__W__n050,r03,valid,6000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__W__n100,r01,valid,12000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__W__n100,r02,valid,12000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,residency__W__n100,r03,valid,12000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,sustainable__F,r01,valid,0,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,sustainable__F,r02,valid,0,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,sustainable__F,r03,valid,0,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,sustainable__N,r01,valid,0,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,sustainable__N,r02,valid,0,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,sustainable__N,r03,valid,0,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,sustainable__S,r01,valid,0,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,sustainable__S,r02,valid,0,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,sustainable__S,r03,valid,0,0,[],"{""queue-proxy"": 1, ""user-container"": 0}","{""queue-proxy:OOMKilled"": 1}"
+exp02_memory_density,sustainable__W,r01,valid,0,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,sustainable__W,r02,valid,0,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp02_memory_density,sustainable__W,r03,valid,0,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,F__cpu__rps0010,r01,valid,1200,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,F__cpu__rps0010,r02,valid,1200,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,F__cpu__rps0010,r03,valid,1200,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,F__cpu__rps0050,r01,valid,6000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,F__cpu__rps0050,r02,valid,6000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,F__cpu__rps0050,r03,valid,6000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,F__cpu__rps0100,r01,valid,12000,6104,"[[""http_503:pending request queue full"", 6104]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,F__cpu__rps0100,r02,valid,12000,6104,"[[""http_503:pending request queue full"", 6104]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,F__cpu__rps0100,r03,valid,12000,6089,"[[""http_503:pending request queue full"", 6089]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,F__cpu__rps0200,r01,valid,24000,18055,"[[""http_503:pending request queue full"", 18055]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,F__cpu__rps0200,r02,valid,24000,18055,"[[""http_503:pending request queue full"", 18055]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,F__cpu__rps0200,r03,valid,24000,18056,"[[""http_503:pending request queue full"", 18056]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,F__cpu__rps0500,r01,valid,60000,53894,"[[""http_503:pending request queue full"", 53894]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,F__cpu__rps0500,r02,valid,60000,53929,"[[""http_503:pending request queue full"", 53929]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,F__cpu__rps0500,r03,valid,60000,53944,"[[""http_503:pending request queue full"", 53944]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,F__mixed__rps0010,r01,valid,1200,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,F__mixed__rps0010,r02,valid,1200,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,F__mixed__rps0010,r03,valid,1200,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,F__mixed__rps0050,r01,valid,6000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,F__mixed__rps0050,r02,valid,6000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,F__mixed__rps0050,r03,valid,6000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,F__mixed__rps0100,r01,valid,12000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,F__mixed__rps0100,r02,valid,12000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,F__mixed__rps0100,r03,valid,12000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,F__mixed__rps0200,r01,valid,24000,9954,"[[""http_503:pending request queue full"", 9954]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,F__mixed__rps0200,r02,valid,24000,9770,"[[""http_503:pending request queue full"", 9770]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,F__mixed__rps0200,r03,valid,24000,10117,"[[""http_503:pending request queue full"", 10117]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,F__mixed__rps0500,r01,valid,60000,44387,"[[""http_503:pending request queue full"", 44386], [""timeout"", 1]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,F__mixed__rps0500,r02,valid,60000,44261,"[[""http_503:pending request queue full"", 44261]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,F__mixed__rps0500,r03,valid,60000,44741,"[[""http_503:pending request queue full"", 44741]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,N__cpu__rps0010,r01,valid,1200,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,N__cpu__rps0010,r02,valid,1200,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,N__cpu__rps0010,r03,valid,1200,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,N__cpu__rps0050,r01,valid,6000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,N__cpu__rps0050,r02,valid,6000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,N__cpu__rps0050,r03,valid,6000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,N__cpu__rps0100,r01,valid,12000,10785,"[[""timeout"", 10600], [""http_502:timed out dialing 127.0.0.1:8080 after "", 185]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,N__cpu__rps0100,r02,valid,12000,10914,"[[""timeout"", 10688], [""http_502:timed out dialing 127.0.0.1:8080 after "", 226]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,N__cpu__rps0100,r03,valid,12000,10553,"[[""timeout"", 10427], [""http_502:timed out dialing 127.0.0.1:8080 after "", 68], [""http_502:dial tcp 10.103.108.200:80: connect: co"", 31], [""http_502:dial tcp 10.100.89.60:80: connect: conn"", 27]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,N__cpu__rps0200,r01,valid,24000,23706,"[[""timeout"", 12248], [""http_503:upstream connect error or disconnect/re"", 6075], [""http_503:no healthy upstream"", 2745], [""http_502:EOF"", 1348]]","{""queue-proxy"": 5, ""user-container"": 0}","{""queue-proxy:OOMKilled"": 5}"
+exp03_throughput,N__cpu__rps0200,r02,valid,24000,23638,"[[""timeout"", 10598], [""http_503:no healthy upstream"", 5044], [""http_503:upstream connect error or disconnect/re"", 4765], [""http_502:EOF"", 2371]]","{""queue-proxy"": 4, ""user-container"": 0}","{""queue-proxy:OOMKilled"": 4}"
+exp03_throughput,N__cpu__rps0200,r03,valid,24000,23719,"[[""timeout"", 11647], [""http_503:upstream connect error or disconnect/re"", 5342], [""http_503:no healthy upstream"", 3233], [""http_502:EOF"", 2399]]","{""queue-proxy"": 4, ""user-container"": 0}","{""queue-proxy:OOMKilled"": 4}"
+exp03_throughput,N__cpu__rps0500,r01,valid,60000,59647,"[[""http_503:upstream connect error or disconnect/re"", 21516], [""http_503:no healthy upstream"", 19706], [""timeout"", 6306], [""http_502:EOF"", 6109]]","{""queue-proxy"": 11, ""user-container"": 0}","{""queue-proxy:OOMKilled"": 9}"
+exp03_throughput,N__cpu__rps0500,r02,valid,60000,59072,"[[""http_503:no healthy upstream"", 52633], [""timeout"", 6130], [""http_503:upstream connect error or disconnect/re"", 299], [""http_502:timed out dialing 127.0.0.1:8080 after "", 10]]","{""queue-proxy"": 7, ""user-container"": 0}","{""queue-proxy:OOMKilled"": 7}"
+exp03_throughput,N__cpu__rps0500,r03,valid,60000,59747,"[[""http_503:no healthy upstream"", 37459], [""http_503:upstream connect error or disconnect/re"", 10198], [""timeout"", 5291], [""http_502:EOF"", 2646]]","{""queue-proxy"": 11, ""user-container"": 0}","{""queue-proxy:OOMKilled"": 9}"
+exp03_throughput,N__mixed__rps0010,r01,valid,1200,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,N__mixed__rps0010,r02,valid,1200,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,N__mixed__rps0010,r03,valid,1200,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,N__mixed__rps0050,r01,valid,6000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,N__mixed__rps0050,r02,valid,6000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,N__mixed__rps0050,r03,valid,6000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,N__mixed__rps0100,r01,valid,12000,5998,"[[""timeout"", 3630], [""http_502:dial tcp 127.0.0.1:8080: connect: conne"", 2084], [""http_502:EOF"", 146], [""http_502:timed out dialing 127.0.0.1:8080 after "", 7]]","{""queue-proxy"": 0, ""user-container"": 14}","{""user-container:OOMKilled"": 3}"
+exp03_throughput,N__mixed__rps0100,r02,valid,12000,6355,"[[""timeout"", 3400], [""http_502:dial tcp 127.0.0.1:8080: connect: conne"", 2681], [""http_502:EOF"", 100], [""http_502:timed out dialing 127.0.0.1:8080 after "", 8]]","{""queue-proxy"": 0, ""user-container"": 15}","{""user-container:OOMKilled"": 3}"
+exp03_throughput,N__mixed__rps0100,r03,valid,12000,6731,"[[""timeout"", 5311], [""http_502:dial tcp 127.0.0.1:8080: connect: conne"", 1348], [""http_502:EOF"", 39], [""http_502:read tcp 127.0.0.1:37650->127.0.0.1:808"", 1]]","{""queue-proxy"": 0, ""user-container"": 15}","{""user-container:OOMKilled"": 3}"
+exp03_throughput,N__mixed__rps0200,r01,valid,24000,14457,"[[""timeout"", 5645], [""http_502:dial tcp 127.0.0.1:8080: connect: conne"", 3333], [""http_503:upstream connect error or disconnect/re"", 2880], [""http_502:EOF"", 2256]]","{""queue-proxy"": 4, ""user-container"": 15}","{""queue-proxy:OOMKilled"": 3, ""user-container:OOMKilled"": 3}"
+exp03_throughput,N__mixed__rps0200,r02,valid,24000,14467,"[[""timeout"", 6602], [""http_502:dial tcp 127.0.0.1:8080: connect: conne"", 3167], [""http_503:upstream connect error or disconnect/re"", 2361], [""http_502:EOF"", 1380]]","{""queue-proxy"": 3, ""user-container"": 15}","{""queue-proxy:OOMKilled"": 3, ""user-container:OOMKilled"": 3}"
+exp03_throughput,N__mixed__rps0200,r03,valid,24000,14303,"[[""timeout"", 7325], [""http_502:dial tcp 127.0.0.1:8080: connect: conne"", 3931], [""http_502:EOF"", 2347], [""http_502:dial tcp 10.244.0.118:8012: connect: co"", 429]]","{""queue-proxy"": 6, ""user-container"": 15}","{""queue-proxy:OOMKilled"": 4, ""user-container:OOMKilled"": 3}"
+exp03_throughput,N__mixed__rps0500,r01,valid,60000,36026,"[[""http_502:dial tcp 127.0.0.1:8080: connect: conne"", 14577], [""http_502:EOF"", 6620], [""http_503:no healthy upstream"", 4608], [""http_503:upstream connect error or disconnect/re"", 3360]]","{""queue-proxy"": 9, ""user-container"": 15}","{""queue-proxy:OOMKilled"": 3, ""user-container:OOMKilled"": 3}"
+exp03_throughput,N__mixed__rps0500,r02,valid,60000,36058,"[[""http_503:upstream connect error or disconnect/re"", 13972], [""timeout"", 12476], [""http_503:no healthy upstream"", 6591], [""http_502:EOF"", 2744]]","{""queue-proxy"": 6, ""user-container"": 15}","{""queue-proxy:OOMKilled"": 3, ""user-container:OOMKilled"": 3}"
+exp03_throughput,N__mixed__rps0500,r03,valid,60000,36132,"[[""timeout"", 11519], [""http_503:upstream connect error or disconnect/re"", 9000], [""http_503:no healthy upstream"", 8836], [""http_502:EOF"", 3109]]","{""queue-proxy"": 8, ""user-container"": 15}","{""queue-proxy:OOMKilled"": 6, ""user-container:OOMKilled"": 3}"
+exp03_throughput,S__cpu__rps0010,r01,valid,1200,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,S__cpu__rps0010,r02,valid,1200,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,S__cpu__rps0010,r03,valid,1200,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,S__cpu__rps0050,r01,valid,6000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,S__cpu__rps0050,r02,valid,6000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,S__cpu__rps0050,r03,valid,6000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,S__cpu__rps0100,r01,valid,12000,11401,"[[""http_502:dial tcp 10.244.0.135:8012: connect: co"", 5507], [""http_502:EOF"", 2256], [""timeout"", 1592], [""http_503:upstream connect error or disconnect/re"", 1392]]","{""queue-proxy"": 4, ""user-container"": 0}","{""queue-proxy:OOMKilled"": 1}"
+exp03_throughput,S__cpu__rps0100,r02,valid,12000,11306,"[[""http_502:dial tcp 10.244.0.166:8012: connect: co"", 5595], [""http_502:EOF"", 2761], [""timeout"", 1720], [""http_503:upstream connect error or disconnect/re"", 1023]]","{""queue-proxy"": 4, ""user-container"": 0}","{""queue-proxy:OOMKilled"": 1}"
+exp03_throughput,S__cpu__rps0100,r03,valid,12000,11254,"[[""http_502:dial tcp 10.244.0.229:8012: connect: co"", 5683], [""http_502:EOF"", 2513], [""timeout"", 1412], [""http_503:upstream connect error or disconnect/re"", 1219]]","{""queue-proxy"": 4, ""user-container"": 0}","{""queue-proxy:OOMKilled"": 1}"
+exp03_throughput,S__cpu__rps0200,r01,valid,24000,23791,"[[""http_502:dial tcp 10.244.0.16:8012: connect: con"", 9470], [""http_503:upstream connect error or disconnect/re"", 8245], [""timeout"", 3997], [""http_502:EOF"", 1697]]","{""queue-proxy"": 5, ""user-container"": 0}","{""queue-proxy:OOMKilled"": 1}"
+exp03_throughput,S__cpu__rps0200,r02,valid,24000,23601,"[[""http_502:dial tcp 10.244.0.47:8012: connect: con"", 9584], [""http_503:upstream connect error or disconnect/re"", 8330], [""timeout"", 2990], [""http_502:EOF"", 2468]]","{""queue-proxy"": 5, ""user-container"": 0}","{""queue-proxy:OOMKilled"": 1}"
+exp03_throughput,S__cpu__rps0200,r03,valid,24000,23766,"[[""http_502:dial tcp 10.244.0.110:8012: connect: co"", 11243], [""http_503:upstream connect error or disconnect/re"", 6473], [""timeout"", 3934], [""http_502:EOF"", 1590]]","{""queue-proxy"": 5, ""user-container"": 0}","{""queue-proxy:OOMKilled"": 1}"
+exp03_throughput,S__cpu__rps0500,r01,valid,60000,59821,"[[""http_503:no healthy upstream"", 46540], [""http_502:dial tcp 10.244.0.142:8012: connect: co"", 9921], [""http_503:upstream connect error or disconnect/re"", 2333], [""http_502:EOF"", 1024]]","{""queue-proxy"": 4, ""user-container"": 0}","{""queue-proxy:OOMKilled"": 1}"
+exp03_throughput,S__cpu__rps0500,r02,valid,60000,59819,"[[""http_502:dial tcp 10.244.0.173:8012: connect: co"", 57700], [""http_502:EOF"", 1979], [""http_502:read tcp 10.244.0.6:39286->10.244.0.173"", 1], [""http_502:read tcp 10.244.0.6:43188->10.244.0.173"", 1]]","{""queue-proxy"": 4, ""user-container"": 0}","{""queue-proxy:OOMKilled"": 1}"
+exp03_throughput,S__cpu__rps0500,r03,valid,60000,59906,"[[""http_503:upstream connect error or disconnect/re"", 35677], [""http_502:dial tcp 10.244.0.236:8012: connect: co"", 20122], [""timeout"", 2035], [""http_502:EOF"", 1513]]","{""queue-proxy"": 4, ""user-container"": 0}","{""queue-proxy:OOMKilled"": 1}"
+exp03_throughput,S__mixed__rps0010,r01,valid,1200,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,S__mixed__rps0010,r02,valid,1200,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,S__mixed__rps0010,r03,valid,1200,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,S__mixed__rps0050,r01,valid,6000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,S__mixed__rps0050,r02,valid,6000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,S__mixed__rps0050,r03,valid,6000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,S__mixed__rps0100,r01,valid,12000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,S__mixed__rps0100,r02,valid,12000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,S__mixed__rps0100,r03,valid,12000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,S__mixed__rps0200,r01,valid,24000,22319,"[[""http_502:dial tcp 10.244.0.15:8012: connect: con"", 12479], [""http_503:upstream connect error or disconnect/re"", 5025], [""http_502:EOF"", 2668], [""timeout"", 2046]]","{""queue-proxy"": 4, ""user-container"": 0}","{""queue-proxy:OOMKilled"": 1}"
+exp03_throughput,S__mixed__rps0200,r02,valid,24000,22862,"[[""http_503:upstream connect error or disconnect/re"", 11266], [""timeout"", 4965], [""http_502:dial tcp 10.244.0.68:8012: connect: con"", 4838], [""http_502:EOF"", 1286]]","{""queue-proxy"": 4, ""user-container"": 1}","{""queue-proxy:OOMKilled"": 1, ""user-container:OOMKilled"": 1}"
+exp03_throughput,S__mixed__rps0200,r03,valid,24000,23293,"[[""http_502:dial tcp 10.244.0.89:8012: connect: con"", 11823], [""http_503:upstream connect error or disconnect/re"", 7497], [""timeout"", 1977], [""http_502:EOF"", 1293]]","{""queue-proxy"": 4, ""user-container"": 0}","{""queue-proxy:OOMKilled"": 1}"
+exp03_throughput,S__mixed__rps0500,r01,valid,60000,59534,"[[""http_502:dial tcp 10.244.0.141:8012: connect: co"", 32266], [""http_503:upstream connect error or disconnect/re"", 21238], [""timeout"", 3966], [""http_502:EOF"", 1878]]","{""queue-proxy"": 4, ""user-container"": 0}","{""queue-proxy:OOMKilled"": 1}"
+exp03_throughput,S__mixed__rps0500,r02,valid,60000,59730,"[[""http_502:dial tcp 10.244.0.194:8012: connect: co"", 30228], [""http_503:upstream connect error or disconnect/re"", 25446], [""timeout"", 1973], [""http_502:EOF"", 1393]]","{""queue-proxy"": 4, ""user-container"": 0}","{""queue-proxy:OOMKilled"": 1}"
+exp03_throughput,S__mixed__rps0500,r03,valid,60000,59378,"[[""http_502:dial tcp 10.244.0.215:8012: connect: co"", 57320], [""http_502:EOF"", 1773], [""http_502:read tcp 10.244.0.6:33608->10.244.0.215"", 1], [""http_502:read tcp 10.244.0.6:33148->10.244.0.215"", 1]]","{""queue-proxy"": 4, ""user-container"": 0}","{""queue-proxy:OOMKilled"": 1}"
+exp03_throughput,W__cpu__rps0010,r01,valid,1200,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,W__cpu__rps0010,r02,valid,1200,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,W__cpu__rps0010,r03,valid,1200,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,W__cpu__rps0050,r01,valid,6000,113,"[[""timeout"", 113]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,W__cpu__rps0050,r02,valid,6000,89,"[[""timeout"", 89]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,W__cpu__rps0050,r03,valid,6000,397,"[[""timeout"", 397]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,W__cpu__rps0100,r01,valid,12000,10380,"[[""timeout"", 10328], [""http_502:dial tcp 10.110.17.238:80: connect: con"", 52]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,W__cpu__rps0100,r02,valid,12000,10519,"[[""timeout"", 10519]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,W__cpu__rps0100,r03,valid,12000,10355,"[[""timeout"", 10283], [""http_502:dial tcp 10.108.50.28:80: connect: conn"", 72]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,W__cpu__rps0200,r01,valid,24000,23614,"[[""timeout"", 16076], [""http_503:upstream connect error or disconnect/re"", 6150], [""http_502:EOF"", 1201], [""http_503:no healthy upstream"", 115]]","{""queue-proxy"": 3, ""user-container"": 0}","{""queue-proxy:OOMKilled"": 3}"
+exp03_throughput,W__cpu__rps0200,r02,valid,24000,23594,"[[""timeout"", 10553], [""http_503:upstream connect error or disconnect/re"", 6193], [""http_503:no healthy upstream"", 5197], [""http_502:EOF"", 1146]]","{""queue-proxy"": 3, ""user-container"": 0}","{""queue-proxy:OOMKilled"": 3}"
+exp03_throughput,W__cpu__rps0200,r03,valid,24000,23606,"[[""timeout"", 13324], [""http_503:upstream connect error or disconnect/re"", 6015], [""http_503:no healthy upstream"", 3623], [""http_502:EOF"", 485]]","{""queue-proxy"": 1, ""user-container"": 0}","{""queue-proxy:OOMKilled"": 1}"
+exp03_throughput,W__cpu__rps0500,r01,valid,60000,59947,"[[""http_503:upstream connect error or disconnect/re"", 24135], [""http_503:no healthy upstream"", 20644], [""timeout"", 7488], [""http_502:EOF"", 4486]]","{""queue-proxy"": 10, ""user-container"": 0}","{""queue-proxy:OOMKilled"": 6}"
+exp03_throughput,W__cpu__rps0500,r02,valid,60000,59701,"[[""http_503:no healthy upstream"", 43581], [""http_503:upstream connect error or disconnect/re"", 10082], [""timeout"", 6038]]","{""queue-proxy"": 16, ""user-container"": 0}","{""queue-proxy:OOMKilled"": 8}"
+exp03_throughput,W__cpu__rps0500,r03,valid,60000,59802,"[[""http_503:no healthy upstream"", 46782], [""http_503:upstream connect error or disconnect/re"", 6669], [""timeout"", 6351]]","{""queue-proxy"": 12, ""user-container"": 0}","{""queue-proxy:OOMKilled"": 9}"
+exp03_throughput,W__mixed__rps0010,r01,valid,1200,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,W__mixed__rps0010,r02,valid,1200,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,W__mixed__rps0010,r03,valid,1200,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,W__mixed__rps0050,r01,valid,6000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,W__mixed__rps0050,r02,valid,6000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,W__mixed__rps0050,r03,valid,6000,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp03_throughput,W__mixed__rps0100,r01,valid,12000,6564,"[[""timeout"", 3981], [""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 1891], [""http_502:EOF"", 93], [""http_502:read tcp 127.0.0.1:49724->127.0.0.1:809"", 2]]","{""queue-proxy"": 0, ""user-container"": 15}","{""user-container:OOMKilled"": 3}"
+exp03_throughput,W__mixed__rps0100,r02,valid,12000,6588,"[[""timeout"", 3610], [""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 2329], [""http_502:EOF"", 89], [""http_502:read tcp 127.0.0.1:46744->127.0.0.1:809"", 2]]","{""queue-proxy"": 0, ""user-container"": 15}","{""user-container:OOMKilled"": 3}"
+exp03_throughput,W__mixed__rps0100,r03,valid,12000,6409,"[[""timeout"", 3902], [""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 2327], [""http_502:EOF"", 77], [""http_502:read tcp 127.0.0.1:52702->127.0.0.1:809"", 1]]","{""queue-proxy"": 0, ""user-container"": 15}","{""user-container:OOMKilled"": 3}"
+exp03_throughput,W__mixed__rps0200,r01,valid,24000,14341,"[[""timeout"", 5804], [""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 3077], [""http_503:upstream connect error or disconnect/re"", 3060], [""http_502:EOF"", 1291]]","{""queue-proxy"": 3, ""user-container"": 15}","{""queue-proxy:OOMKilled"": 2, ""user-container:OOMKilled"": 3}"
+exp03_throughput,W__mixed__rps0200,r02,valid,24000,14383,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 6144], [""timeout"", 5890], [""http_502:EOF"", 1854], [""http_502:timed out dialing 127.0.0.1:8095 after "", 192]]","{""queue-proxy"": 3, ""user-container"": 15}","{""queue-proxy:OOMKilled"": 3, ""user-container:OOMKilled"": 3}"
+exp03_throughput,W__mixed__rps0200,r03,valid,24000,14380,"[[""timeout"", 8176], [""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 4751], [""http_502:EOF"", 1257], [""http_502:dial tcp 10.244.0.100:8012: connect: co"", 20]]","{""queue-proxy"": 2, ""user-container"": 15}","{""queue-proxy:OOMKilled"": 2, ""user-container:OOMKilled"": 3}"
+exp03_throughput,W__mixed__rps0500,r01,valid,60000,36249,"[[""http_503:upstream connect error or disconnect/re"", 15243], [""http_503:no healthy upstream"", 11148], [""timeout"", 8388], [""http_502:EOF"", 1203]]","{""queue-proxy"": 5, ""user-container"": 14}","{""queue-proxy:OOMKilled"": 3, ""user-container:OOMKilled"": 3}"
+exp03_throughput,W__mixed__rps0500,r02,valid,60000,36086,"[[""http_503:no healthy upstream"", 21440], [""http_503:upstream connect error or disconnect/re"", 8746], [""timeout"", 2920], [""http_502:EOF"", 2246]]","{""queue-proxy"": 6, ""user-container"": 15}","{""queue-proxy:OOMKilled"": 3, ""user-container:OOMKilled"": 3}"
+exp03_throughput,W__mixed__rps0500,r03,valid,60000,36028,"[[""http_503:no healthy upstream"", 28616], [""http_503:upstream connect error or disconnect/re"", 6165], [""timeout"", 625], [""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 219]]","{""queue-proxy"": 4, ""user-container"": 15}","{""queue-proxy:OOMKilled"": 3, ""user-container:OOMKilled"": 3}"
+exp04_autoscaling,F__repeated5,r01,valid,69000,0,[],{},{}
+exp04_autoscaling,F__repeated5,r02,valid,69000,0,[],{},{}
+exp04_autoscaling,F__repeated5,r03,valid,69000,0,[],{},{}
+exp04_autoscaling,F__simultaneous,r01,valid,13800,0,[],{},{}
+exp04_autoscaling,F__simultaneous,r02,valid,13800,0,[],{},{}
+exp04_autoscaling,F__simultaneous,r03,valid,13800,0,[],{},{}
+exp04_autoscaling,F__staggered,r01,valid,13800,0,[],{},{}
+exp04_autoscaling,F__staggered,r02,valid,13800,0,[],{},{}
+exp04_autoscaling,F__staggered,r03,valid,13800,0,[],{},{}
+exp04_autoscaling,N__repeated5,r01,valid,69000,0,[],{},{}
+exp04_autoscaling,N__repeated5,r02,valid,69000,0,[],{},{}
+exp04_autoscaling,N__repeated5,r03,valid,69000,0,[],{},{}
+exp04_autoscaling,N__simultaneous,r01,valid,13800,0,[],{},{}
+exp04_autoscaling,N__simultaneous,r02,valid,13800,0,[],{},{}
+exp04_autoscaling,N__simultaneous,r03,valid,13800,0,[],{},{}
+exp04_autoscaling,N__staggered,r01,valid,13800,0,[],{},{}
+exp04_autoscaling,N__staggered,r02,valid,13800,0,[],{},{}
+exp04_autoscaling,N__staggered,r03,valid,13800,0,[],{},{}
+exp04_autoscaling,S__repeated5,r01,valid,69000,0,[],{},{}
+exp04_autoscaling,S__repeated5,r02,valid,69000,0,[],{},{}
+exp04_autoscaling,S__repeated5,r03,valid,69000,0,[],{},{}
+exp04_autoscaling,S__simultaneous,r01,valid,13800,0,[],{},{}
+exp04_autoscaling,S__simultaneous,r02,valid,13800,0,[],{},{}
+exp04_autoscaling,S__simultaneous,r03,valid,13800,0,[],{},{}
+exp04_autoscaling,S__staggered,r01,valid,13800,0,[],{},{}
+exp04_autoscaling,S__staggered,r02,valid,13800,0,[],{},{}
+exp04_autoscaling,S__staggered,r03,valid,13800,0,[],{},{}
+exp04_autoscaling,W__repeated5,r01,valid,69000,0,[],{},{}
+exp04_autoscaling,W__repeated5,r02,valid,69000,0,[],{},{}
+exp04_autoscaling,W__repeated5,r03,valid,69000,0,[],{},{}
+exp04_autoscaling,W__simultaneous,r01,valid,13800,0,[],{},{}
+exp04_autoscaling,W__simultaneous,r02,valid,13800,0,[],{},{}
+exp04_autoscaling,W__simultaneous,r03,valid,13800,0,[],{},{}
+exp04_autoscaling,W__staggered,r01,valid,13800,0,[],{},{}
+exp04_autoscaling,W__staggered,r02,valid,13800,0,[],{},{}
+exp04_autoscaling,W__staggered,r03,valid,13800,0,[],{},{}
+exp05_queuing,F-abl__m10_10_80__high,r01,valid,1920,1199,"[[""http_503:pending request queue full"", 1199]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F-abl__m10_10_80__high,r02,valid,1920,1191,"[[""http_503:pending request queue full"", 1191]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F-abl__m10_10_80__high,r03,valid,1920,1190,"[[""http_503:pending request queue full"", 1190]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F-abl__m10_10_80__low,r01,valid,480,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F-abl__m10_10_80__low,r02,valid,480,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F-abl__m10_10_80__low,r03,valid,480,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F-abl__m10_10_80__mid,r01,valid,960,324,"[[""http_503:pending request queue full"", 324]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F-abl__m10_10_80__mid,r02,valid,960,317,"[[""http_503:pending request queue full"", 317]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F-abl__m10_10_80__mid,r03,valid,960,318,"[[""http_503:pending request queue full"", 318]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F-abl__m33_34_33__high,r01,valid,1920,391,"[[""http_503:pending request queue full"", 391]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F-abl__m33_34_33__high,r02,valid,1920,410,"[[""http_503:pending request queue full"", 410]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F-abl__m33_34_33__high,r03,valid,1920,397,"[[""http_503:pending request queue full"", 397]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F-abl__m33_34_33__low,r01,valid,480,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F-abl__m33_34_33__low,r02,valid,480,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F-abl__m33_34_33__low,r03,valid,480,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F-abl__m33_34_33__mid,r01,valid,960,4,"[[""http_503:pending request queue full"", 4]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F-abl__m33_34_33__mid,r02,valid,960,5,"[[""http_503:pending request queue full"", 5]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F-abl__m33_34_33__mid,r03,valid,960,5,"[[""http_503:pending request queue full"", 5]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F-abl__m80_10_10__high,r01,valid,1920,1,"[[""http_503:pending request queue full"", 1]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F-abl__m80_10_10__high,r02,valid,1920,1,"[[""http_503:pending request queue full"", 1]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F-abl__m80_10_10__high,r03,valid,1920,1,"[[""http_503:pending request queue full"", 1]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F-abl__m80_10_10__low,r01,valid,480,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F-abl__m80_10_10__low,r02,valid,480,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F-abl__m80_10_10__low,r03,valid,480,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F-abl__m80_10_10__mid,r01,valid,960,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F-abl__m80_10_10__mid,r02,valid,960,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F-abl__m80_10_10__mid,r03,valid,960,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F__m10_10_80__high,r01,valid,1920,1199,"[[""http_503:pending request queue full"", 1199]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F__m10_10_80__high,r02,valid,1920,1177,"[[""http_503:pending request queue full"", 1177]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F__m10_10_80__high,r03,valid,1920,1175,"[[""http_503:pending request queue full"", 1175]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F__m10_10_80__low,r01,valid,480,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F__m10_10_80__low,r02,valid,480,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F__m10_10_80__low,r03,valid,480,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F__m10_10_80__mid,r01,valid,960,323,"[[""http_503:pending request queue full"", 323]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F__m10_10_80__mid,r02,valid,960,312,"[[""http_503:pending request queue full"", 312]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F__m10_10_80__mid,r03,valid,960,311,"[[""http_503:pending request queue full"", 311]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F__m33_34_33__high,r01,valid,1920,414,"[[""http_503:pending request queue full"", 414]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F__m33_34_33__high,r02,valid,1920,432,"[[""http_503:pending request queue full"", 408], [""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 20], [""http_502:EOF"", 3], [""http_502:read tcp 127.0.0.1:59888->127.0.0.1:809"", 1]]","{""queue-proxy"": 0, ""user-container"": 1}","{""user-container:OOMKilled"": 1}"
+exp05_queuing,F__m33_34_33__high,r03,valid,1920,415,"[[""http_503:pending request queue full"", 415]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F__m33_34_33__low,r01,valid,480,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F__m33_34_33__low,r02,valid,480,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F__m33_34_33__low,r03,valid,480,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F__m33_34_33__mid,r01,valid,960,5,"[[""http_503:pending request queue full"", 5]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F__m33_34_33__mid,r02,valid,960,7,"[[""http_503:pending request queue full"", 7]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F__m33_34_33__mid,r03,valid,960,7,"[[""http_503:pending request queue full"", 7]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F__m80_10_10__high,r01,valid,1920,1,"[[""http_503:pending request queue full"", 1]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F__m80_10_10__high,r02,valid,1920,1,"[[""http_503:pending request queue full"", 1]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F__m80_10_10__high,r03,valid,1920,1,"[[""http_503:pending request queue full"", 1]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F__m80_10_10__low,r01,valid,480,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F__m80_10_10__low,r02,valid,480,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F__m80_10_10__low,r03,valid,480,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F__m80_10_10__mid,r01,valid,960,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F__m80_10_10__mid,r02,valid,960,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,F__m80_10_10__mid,r03,valid,960,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,S-fair__m10_10_80__high,r01,valid,1920,1445,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 1410], [""timeout"", 26], [""http_502:EOF"", 9]]","{""queue-proxy"": 0, ""user-container"": 3}","{""user-container:OOMKilled"": 1}"
+exp05_queuing,S-fair__m10_10_80__high,r02,valid,1920,1498,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 1384], [""timeout"", 105], [""http_502:EOF"", 6], [""http_502:read tcp 127.0.0.1:38316->127.0.0.1:809"", 1]]","{""queue-proxy"": 0, ""user-container"": 2}","{""user-container:OOMKilled"": 1}"
+exp05_queuing,S-fair__m10_10_80__high,r03,valid,1920,1328,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 1307], [""timeout"", 15], [""http_502:EOF"", 6]]","{""queue-proxy"": 0, ""user-container"": 2}","{""user-container:OOMKilled"": 1}"
+exp05_queuing,S-fair__m10_10_80__low,r01,valid,480,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,S-fair__m10_10_80__low,r02,valid,480,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,S-fair__m10_10_80__low,r03,valid,480,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,S-fair__m10_10_80__mid,r01,valid,960,189,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 182], [""timeout"", 4], [""http_502:EOF"", 3]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,S-fair__m10_10_80__mid,r02,valid,960,191,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 182], [""timeout"", 6], [""http_502:EOF"", 3]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,S-fair__m10_10_80__mid,r03,valid,960,191,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 182], [""timeout"", 6], [""http_502:EOF"", 3]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,S-fair__m33_34_33__high,r01,valid,1920,1914,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 1551], [""timeout"", 343], [""http_503:pending request queue full"", 8], [""http_502:EOF"", 6]]","{""queue-proxy"": 0, ""user-container"": 5}","{""user-container:OOMKilled"": 1}"
+exp05_queuing,S-fair__m33_34_33__high,r02,valid,1920,1912,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 1906], [""http_502:EOF"", 6]]","{""queue-proxy"": 0, ""user-container"": 4}","{""user-container:OOMKilled"": 1}"
+exp05_queuing,S-fair__m33_34_33__high,r03,valid,1920,1916,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 1369], [""timeout"", 529], [""http_503:pending request queue full"", 7], [""http_502:EOF"", 6]]","{""queue-proxy"": 0, ""user-container"": 5}","{""user-container:OOMKilled"": 1}"
+exp05_queuing,S-fair__m33_34_33__low,r01,valid,480,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,S-fair__m33_34_33__low,r02,valid,480,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,S-fair__m33_34_33__low,r03,valid,480,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,S-fair__m33_34_33__mid,r01,valid,960,339,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 327], [""http_502:EOF"", 11], [""http_502:read tcp 127.0.0.1:56318->127.0.0.1:809"", 1]]","{""queue-proxy"": 0, ""user-container"": 3}","{""user-container:OOMKilled"": 1}"
+exp05_queuing,S-fair__m33_34_33__mid,r02,valid,960,635,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 617], [""http_502:EOF"", 17], [""http_502:read tcp 127.0.0.1:58576->127.0.0.1:809"", 1]]","{""queue-proxy"": 0, ""user-container"": 4}","{""user-container:OOMKilled"": 1}"
+exp05_queuing,S-fair__m33_34_33__mid,r03,valid,960,653,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 629], [""http_502:EOF"", 23], [""http_502:read tcp 127.0.0.1:53698->127.0.0.1:809"", 1]]","{""queue-proxy"": 0, ""user-container"": 4}","{""user-container:OOMKilled"": 1}"
+exp05_queuing,S-fair__m80_10_10__high,r01,valid,1920,243,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 222], [""http_502:EOF"", 19], [""http_502:read tcp 127.0.0.1:45280->127.0.0.1:809"", 1], [""http_502:read tcp 127.0.0.1:58832->127.0.0.1:809"", 1]]","{""queue-proxy"": 0, ""user-container"": 2}","{""user-container:OOMKilled"": 1}"
+exp05_queuing,S-fair__m80_10_10__high,r02,valid,1920,232,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 212], [""http_502:EOF"", 19], [""http_502:read tcp 127.0.0.1:52694->127.0.0.1:809"", 1]]","{""queue-proxy"": 0, ""user-container"": 2}","{""user-container:OOMKilled"": 1}"
+exp05_queuing,S-fair__m80_10_10__high,r03,valid,1920,232,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 211], [""http_502:EOF"", 20], [""http_502:read tcp 127.0.0.1:44368->127.0.0.1:809"", 1]]","{""queue-proxy"": 0, ""user-container"": 2}","{""user-container:OOMKilled"": 1}"
+exp05_queuing,S-fair__m80_10_10__low,r01,valid,480,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,S-fair__m80_10_10__low,r02,valid,480,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,S-fair__m80_10_10__low,r03,valid,480,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,S-fair__m80_10_10__mid,r01,valid,960,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,S-fair__m80_10_10__mid,r02,valid,960,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,S-fair__m80_10_10__mid,r03,valid,960,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,S__m10_10_80__high,r01,valid,1920,1918,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 1446], [""timeout"", 452], [""http_503:pending request queue full"", 11], [""http_502:EOF"", 7]]","{""queue-proxy"": 0, ""user-container"": 5}","{""user-container:OOMKilled"": 1}"
+exp05_queuing,S__m10_10_80__high,r02,valid,1920,1916,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 1900], [""http_502:EOF"", 15], [""http_502:read tcp 127.0.0.1:36044->127.0.0.1:809"", 1]]","{""queue-proxy"": 0, ""user-container"": 4}","{""user-container:OOMKilled"": 1}"
+exp05_queuing,S__m10_10_80__high,r03,valid,1920,1919,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 1569], [""timeout"", 327], [""http_502:EOF"", 8], [""http_503:pending request queue full"", 7]]","{""queue-proxy"": 0, ""user-container"": 5}","{""user-container:OOMKilled"": 1}"
+exp05_queuing,S__m10_10_80__low,r01,valid,480,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,S__m10_10_80__low,r02,valid,480,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,S__m10_10_80__low,r03,valid,480,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,S__m10_10_80__mid,r01,valid,960,958,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 712], [""timeout"", 220], [""http_503:pending request queue full"", 10], [""http_502:EOF"", 8]]","{""queue-proxy"": 0, ""user-container"": 5}","{""user-container:OOMKilled"": 1}"
+exp05_queuing,S__m10_10_80__mid,r02,valid,960,960,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 952], [""http_502:EOF"", 8]]","{""queue-proxy"": 0, ""user-container"": 4}","{""user-container:OOMKilled"": 1}"
+exp05_queuing,S__m10_10_80__mid,r03,valid,960,950,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 718], [""timeout"", 215], [""http_502:EOF"", 5], [""http_503:pending request queue full"", 3]]","{""queue-proxy"": 0, ""user-container"": 5}","{""user-container:OOMKilled"": 1}"
+exp05_queuing,S__m33_34_33__high,r01,valid,1920,1915,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 1907], [""http_502:EOF"", 8]]","{""queue-proxy"": 0, ""user-container"": 4}","{""user-container:OOMKilled"": 1}"
+exp05_queuing,S__m33_34_33__high,r02,valid,1920,1915,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 1442], [""timeout"", 453], [""http_503:pending request queue full"", 11], [""http_502:EOF"", 8]]","{""queue-proxy"": 0, ""user-container"": 5}","{""user-container:OOMKilled"": 1}"
+exp05_queuing,S__m33_34_33__high,r03,valid,1920,1918,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 1113], [""timeout"", 771], [""http_503:pending request queue full"", 14], [""http_502:EOF"", 8]]","{""queue-proxy"": 0, ""user-container"": 5}","{""user-container:OOMKilled"": 1}"
+exp05_queuing,S__m33_34_33__low,r01,valid,480,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,S__m33_34_33__low,r02,valid,480,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,S__m33_34_33__low,r03,valid,480,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,S__m33_34_33__mid,r01,valid,960,563,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 549], [""http_502:EOF"", 13], [""http_502:read tcp 127.0.0.1:55206->127.0.0.1:809"", 1]]","{""queue-proxy"": 0, ""user-container"": 4}","{""user-container:OOMKilled"": 1}"
+exp05_queuing,S__m33_34_33__mid,r02,valid,960,343,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 329], [""http_502:EOF"", 13], [""http_502:read tcp 127.0.0.1:34478->127.0.0.1:809"", 1]]","{""queue-proxy"": 0, ""user-container"": 3}","{""user-container:OOMKilled"": 1}"
+exp05_queuing,S__m33_34_33__mid,r03,valid,960,320,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 306], [""http_502:EOF"", 13], [""http_502:read tcp 127.0.0.1:58156->127.0.0.1:809"", 1]]","{""queue-proxy"": 0, ""user-container"": 3}","{""user-container:OOMKilled"": 1}"
+exp05_queuing,S__m80_10_10__high,r01,valid,1920,248,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 232], [""http_502:EOF"", 15], [""http_502:read tcp 127.0.0.1:55386->127.0.0.1:809"", 1]]","{""queue-proxy"": 0, ""user-container"": 2}","{""user-container:OOMKilled"": 1}"
+exp05_queuing,S__m80_10_10__high,r02,valid,1920,255,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 239], [""http_502:EOF"", 15], [""http_502:read tcp 127.0.0.1:49380->127.0.0.1:809"", 1]]","{""queue-proxy"": 0, ""user-container"": 2}","{""user-container:OOMKilled"": 1}"
+exp05_queuing,S__m80_10_10__high,r03,valid,1920,213,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 198], [""http_502:EOF"", 14], [""http_502:read tcp 127.0.0.1:54754->127.0.0.1:809"", 1]]","{""queue-proxy"": 0, ""user-container"": 3}","{""user-container:OOMKilled"": 1}"
+exp05_queuing,S__m80_10_10__low,r01,valid,480,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,S__m80_10_10__low,r02,valid,480,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,S__m80_10_10__low,r03,valid,480,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,S__m80_10_10__mid,r01,valid,960,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,S__m80_10_10__mid,r02,valid,960,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,S__m80_10_10__mid,r03,valid,960,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,micro_admission__F,r01,valid,12,6,"[[""http_503:pending request queue full"", 6]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,micro_admission__F,r02,valid,12,6,"[[""http_503:pending request queue full"", 6]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,micro_admission__F,r03,valid,12,6,"[[""http_503:pending request queue full"", 6]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,micro_cpugate__F,r01,valid,150,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,micro_cpugate__F,r02,valid,150,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,micro_cpugate__F,r03,valid,150,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,micro_cpugate__F-abl,r01,valid,150,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,micro_cpugate__F-abl,r02,valid,150,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,micro_cpugate__F-abl,r03,valid,150,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,micro_hol__F,r01,valid,23,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,micro_hol__F,r02,valid,23,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,micro_hol__F,r03,valid,23,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,micro_hol__S,r01,valid,23,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,micro_hol__S,r02,valid,23,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp05_queuing,micro_hol__S,r03,valid,23,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,dynamic__low_actual,r01,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,dynamic__low_actual,r02,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,dynamic__low_actual,r03,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,dynamic__staggered,r01,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,dynamic__staggered,r02,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,dynamic__staggered,r03,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,dynamic__synchronized,r01,valid,3996,2194,"[[""http_503:pending request queue full"", 1908], [""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 226], [""http_502:EOF"", 60]]","{""queue-proxy"": 0, ""user-container"": 3}","{""user-container:OOMKilled"": 1}"
+exp06_overbooking,dynamic__synchronized,r02,valid,3996,1521,"[[""http_503:pending request queue full"", 1521]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,dynamic__synchronized,r03,valid,3996,2626,"[[""http_503:pending request queue full"", 1731], [""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 815], [""http_502:EOF"", 80]]","{""queue-proxy"": 0, ""user-container"": 3}","{""user-container:OOMKilled"": 1}"
+exp06_overbooking,static_r1.00__low_actual,r01,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.00__low_actual,r02,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.00__low_actual,r03,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.00__low_actual__fixeddepth,r01,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.00__low_actual__fixeddepth,r02,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.00__low_actual__fixeddepth,r03,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.00__staggered,r01,valid,3996,261,"[[""http_503:pending request queue full"", 261]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.00__staggered,r02,valid,3996,265,"[[""http_503:pending request queue full"", 265]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.00__staggered,r03,valid,3996,270,"[[""http_503:pending request queue full"", 270]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.00__staggered__fixeddepth,r01,valid,3996,213,"[[""http_503:pending request queue full"", 213]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.00__staggered__fixeddepth,r02,valid,3996,216,"[[""http_503:pending request queue full"", 216]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.00__staggered__fixeddepth,r03,valid,3996,210,"[[""http_503:pending request queue full"", 210]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.00__synchronized,r01,valid,3996,2188,"[[""http_503:pending request queue full"", 2188]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.00__synchronized,r02,valid,3996,2209,"[[""http_503:pending request queue full"", 2209]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.00__synchronized,r03,valid,3996,2202,"[[""http_503:pending request queue full"", 2202]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.00__synchronized__fixeddepth,r01,valid,3996,1735,"[[""http_503:pending request queue full"", 1735]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.00__synchronized__fixeddepth,r02,valid,3996,1681,"[[""http_503:pending request queue full"", 1681]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.00__synchronized__fixeddepth,r03,valid,3996,1693,"[[""http_503:pending request queue full"", 1693]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.25__low_actual,r01,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.25__low_actual,r02,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.25__low_actual,r03,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.25__low_actual__fixeddepth,r01,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.25__low_actual__fixeddepth,r02,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.25__low_actual__fixeddepth,r03,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.25__staggered,r01,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.25__staggered,r02,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.25__staggered,r03,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.25__staggered__fixeddepth,r01,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.25__staggered__fixeddepth,r02,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.25__staggered__fixeddepth,r03,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.25__synchronized,r01,valid,3996,1898,"[[""http_503:pending request queue full"", 1898]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.25__synchronized,r02,valid,3996,1911,"[[""http_503:pending request queue full"", 1911]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.25__synchronized,r03,valid,3996,1922,"[[""http_503:pending request queue full"", 1922]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.25__synchronized__fixeddepth,r01,valid,3996,1464,"[[""http_503:pending request queue full"", 1464]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.25__synchronized__fixeddepth,r02,valid,3996,1479,"[[""http_503:pending request queue full"", 1479]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.25__synchronized__fixeddepth,r03,valid,3996,1472,"[[""http_503:pending request queue full"", 1472]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.50__low_actual,r01,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.50__low_actual,r02,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.50__low_actual,r03,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.50__low_actual__fixeddepth,r01,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.50__low_actual__fixeddepth,r02,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.50__low_actual__fixeddepth,r03,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.50__staggered,r01,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.50__staggered,r02,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.50__staggered,r03,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.50__staggered__fixeddepth,r01,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.50__staggered__fixeddepth,r02,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.50__staggered__fixeddepth,r03,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r1.50__synchronized,r01,valid,3996,3985,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 1899], [""http_503:pending request queue full"", 1669], [""timeout"", 357], [""http_502:EOF"", 60]]","{""queue-proxy"": 0, ""user-container"": 5}","{""user-container:OOMKilled"": 1}"
+exp06_overbooking,static_r1.50__synchronized,r02,valid,3996,3986,"[[""http_503:pending request queue full"", 2126], [""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 1207], [""timeout"", 539], [""http_502:EOF"", 54]]","{""queue-proxy"": 0, ""user-container"": 5}","{""user-container:OOMKilled"": 1}"
+exp06_overbooking,static_r1.50__synchronized,r03,valid,3996,3996,"[[""http_503:pending request queue full"", 1957], [""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 1118], [""timeout"", 704], [""http_503:upstream connect error or disconnect/re"", 157]]","{""queue-proxy"": 0, ""user-container"": 5}","{""user-container:OOMKilled"": 1}"
+exp06_overbooking,static_r1.50__synchronized__fixeddepth,r01,valid,3996,3995,"[[""http_503:pending request queue full"", 2656], [""timeout"", 899], [""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 259], [""http_503:upstream connect error or disconnect/re"", 105]]","{""queue-proxy"": 0, ""user-container"": 5}","{""user-container:OOMKilled"": 1}"
+exp06_overbooking,static_r1.50__synchronized__fixeddepth,r02,valid,3996,3996,"[[""http_503:pending request queue full"", 2880], [""timeout"", 634], [""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 339], [""http_503:upstream connect error or disconnect/re"", 101]]","{""queue-proxy"": 0, ""user-container"": 5}","{""user-container:OOMKilled"": 1}"
+exp06_overbooking,static_r1.50__synchronized__fixeddepth,r03,valid,3996,3996,"[[""http_503:pending request queue full"", 2336], [""timeout"", 1288], [""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 263], [""http_502:EOF"", 60]]","{""queue-proxy"": 0, ""user-container"": 5}","{""user-container:OOMKilled"": 1}"
+exp06_overbooking,static_r2.00__low_actual,r01,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r2.00__low_actual,r02,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r2.00__low_actual,r03,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r2.00__low_actual__fixeddepth,r01,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r2.00__low_actual__fixeddepth,r02,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r2.00__low_actual__fixeddepth,r03,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r2.00__staggered,r01,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r2.00__staggered,r02,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r2.00__staggered,r03,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r2.00__staggered__fixeddepth,r01,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r2.00__staggered__fixeddepth,r02,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r2.00__staggered__fixeddepth,r03,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r2.00__synchronized,r01,valid,3996,3996,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 2011], [""http_503:pending request queue full"", 1144], [""timeout"", 760], [""http_502:EOF"", 81]]","{""queue-proxy"": 0, ""user-container"": 5}","{""user-container:OOMKilled"": 1}"
+exp06_overbooking,static_r2.00__synchronized,r02,valid,3996,3918,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 2234], [""http_503:pending request queue full"", 1630], [""http_502:EOF"", 54]]","{""queue-proxy"": 0, ""user-container"": 5}","{""user-container:OOMKilled"": 1}"
+exp06_overbooking,static_r2.00__synchronized,r03,valid,3996,3975,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 2004], [""http_503:pending request queue full"", 1077], [""timeout"", 813], [""http_502:EOF"", 81]]","{""queue-proxy"": 0, ""user-container"": 5}","{""user-container:OOMKilled"": 1}"
+exp06_overbooking,static_r2.00__synchronized__fixeddepth,r01,valid,3996,3988,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 1972], [""http_503:pending request queue full"", 1129], [""timeout"", 806], [""http_502:EOF"", 81]]","{""queue-proxy"": 0, ""user-container"": 5}","{""user-container:OOMKilled"": 1}"
+exp06_overbooking,static_r2.00__synchronized__fixeddepth,r02,valid,3996,3941,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 2047], [""http_503:pending request queue full"", 1036], [""timeout"", 777], [""http_502:EOF"", 81]]","{""queue-proxy"": 0, ""user-container"": 5}","{""user-container:OOMKilled"": 1}"
+exp06_overbooking,static_r2.00__synchronized__fixeddepth,r03,valid,3996,3996,"[[""http_503:pending request queue full"", 1880], [""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 1277], [""timeout"", 598], [""http_503:upstream connect error or disconnect/re"", 187]]","{""queue-proxy"": 0, ""user-container"": 5}","{""user-container:OOMKilled"": 1}"
+exp06_overbooking,static_r3.00__low_actual,r01,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r3.00__low_actual,r02,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r3.00__low_actual,r03,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r3.00__low_actual__fixeddepth,r01,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r3.00__low_actual__fixeddepth,r02,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r3.00__low_actual__fixeddepth,r03,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r3.00__staggered,r01,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r3.00__staggered,r02,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r3.00__staggered,r03,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r3.00__staggered__fixeddepth,r01,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r3.00__staggered__fixeddepth,r02,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r3.00__staggered__fixeddepth,r03,valid,3996,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp06_overbooking,static_r3.00__synchronized,r01,valid,3996,3989,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 1952], [""http_503:pending request queue full"", 1113], [""timeout"", 800], [""http_502:EOF"", 118]]","{""queue-proxy"": 0, ""user-container"": 5}","{""user-container:OOMKilled"": 1}"
+exp06_overbooking,static_r3.00__synchronized,r02,valid,3996,3960,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 1779], [""http_503:pending request queue full"", 1200], [""timeout"", 770], [""http_502:EOF"", 121]]","{""queue-proxy"": 0, ""user-container"": 5}","{""user-container:OOMKilled"": 1}"
+exp06_overbooking,static_r3.00__synchronized,r03,valid,3996,3996,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 1969], [""timeout"", 1019], [""http_503:pending request queue full"", 885], [""http_502:EOF"", 114]]","{""queue-proxy"": 0, ""user-container"": 5}","{""user-container:OOMKilled"": 1}"
+exp06_overbooking,static_r3.00__synchronized__fixeddepth,r01,valid,3996,3969,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 2188], [""http_503:pending request queue full"", 885], [""timeout"", 771], [""http_502:EOF"", 116]]","{""queue-proxy"": 0, ""user-container"": 5}","{""user-container:OOMKilled"": 1}"
+exp06_overbooking,static_r3.00__synchronized__fixeddepth,r02,valid,3996,3971,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 1956], [""http_503:pending request queue full"", 1070], [""timeout"", 822], [""http_502:EOF"", 113]]","{""queue-proxy"": 0, ""user-container"": 5}","{""user-container:OOMKilled"": 1}"
+exp06_overbooking,static_r3.00__synchronized__fixeddepth,r03,valid,3996,3996,"[[""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 2969], [""http_503:pending request queue full"", 838], [""http_502:EOF"", 105], [""timeout"", 78]]","{""queue-proxy"": 0, ""user-container"": 5}","{""user-container:OOMKilled"": 1}"
+exp07_isolation,III__A000,r01,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,III__A000,r02,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,III__A000,r03,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,III__A050,r01,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,III__A050,r02,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,III__A050,r03,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,III__A100,r01,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,III__A100,r02,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,III__A100,r03,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,III__A200,r01,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,III__A200,r02,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,III__A200,r03,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,II__A000,r01,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,II__A000,r02,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,II__A000,r03,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,II__A050,r01,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,II__A050,r02,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,II__A050,r03,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,II__A100,r01,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,II__A100,r02,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,II__A100,r03,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,II__A200,r01,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,II__A200,r02,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,II__A200,r03,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,IV__A000,r01,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,IV__A000,r02,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,IV__A000,r03,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,IV__A050,r01,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,IV__A050,r02,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,IV__A050,r03,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,IV__A100,r01,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,IV__A100,r02,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,IV__A100,r03,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,IV__A200,r01,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,IV__A200,r02,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,IV__A200,r03,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,I__A000,r01,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,I__A000,r02,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,I__A000,r03,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,memaggr__III,r01,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,memaggr__III,r02,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,memaggr__III,r03,valid,2400,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,quota_microbench__S,r01,valid,15,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,quota_microbench__S,r02,valid,15,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,quota_microbench__S,r03,valid,15,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,quota_microbench_nocg__S,r01,valid,15,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,quota_microbench_nocg__S,r02,valid,15,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp07_isolation,quota_microbench_nocg__S,r03,valid,15,0,[],"{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp08_correlation,F__azure,r01,valid,2625,0,[],{},{}
+exp08_correlation,F__azure,r02,valid,2625,0,[],{},{}
+exp08_correlation,F__azure,r03,valid,2625,0,[],{},{}
+exp08_correlation,F__correlated,r01,valid,24000,6386,"[[""http_503:pending request queue full"", 6386]]",{},{}
+exp08_correlation,F__correlated,r02,valid,24000,6361,"[[""http_503:pending request queue full"", 6361]]",{},{}
+exp08_correlation,F__correlated,r03,valid,24000,6270,"[[""http_503:pending request queue full"", 6270]]",{},{}
+exp08_correlation,F__independent,r01,valid,24000,55,"[[""http_503:pending request queue full"", 55]]",{},{}
+exp08_correlation,F__independent,r02,valid,24000,22,"[[""http_503:pending request queue full"", 22]]",{},{}
+exp08_correlation,F__independent,r03,valid,24000,18,"[[""http_503:pending request queue full"", 18]]",{},{}
+exp08_correlation,F__uniform,r01,valid,24000,1410,"[[""http_503:pending request queue full"", 1400], [""timeout"", 10]]",{},{}
+exp08_correlation,F__uniform,r02,valid,24000,1515,"[[""http_503:pending request queue full"", 1510], [""timeout"", 5]]",{},{}
+exp08_correlation,F__uniform,r03,valid,24000,1469,"[[""http_503:pending request queue full"", 1461], [""timeout"", 8]]",{},{}
+exp08_correlation,N__azure,r01,valid,2625,14,"[[""timeout"", 13], [""http_502:EOF"", 1]]",{},{}
+exp08_correlation,N__azure,r02,valid,2625,11,"[[""timeout"", 10], [""http_502:EOF"", 1]]",{},{}
+exp08_correlation,N__azure,r03,valid,2625,15,"[[""timeout"", 13], [""http_502:EOF"", 2]]",{},{}
+exp08_correlation,N__correlated,r01,valid,24000,8461,"[[""timeout"", 8387], [""http_503:pending request queue full"", 45], [""http_502:dial tcp 127.0.0.1:8080: connect: conne"", 21], [""http_502:EOF"", 6]]","{""queue-proxy"": 0, ""user-container"": 2}","{""user-container:OOMKilled"": 2}"
+exp08_correlation,N__correlated,r02,valid,24000,5171,"[[""timeout"", 5154], [""http_503:pending request queue full"", 17]]","{""queue-proxy"": 0, ""user-container"": 2}","{""user-container:Error"": 2}"
+exp08_correlation,N__correlated,r03,valid,24000,8752,"[[""timeout"", 8735], [""http_503:pending request queue full"", 17]]","{""queue-proxy"": 0, ""user-container"": 5}","{""user-container:OOMKilled"": 5}"
+exp08_correlation,N__independent,r01,valid,24000,2169,"[[""http_502:dial tcp 127.0.0.1:8080: connect: conne"", 1527], [""timeout"", 602], [""http_503:pending request queue full"", 25], [""http_502:EOF"", 14]]",{},{}
+exp08_correlation,N__independent,r02,valid,24000,2635,"[[""http_502:dial tcp 127.0.0.1:8080: connect: conne"", 1363], [""timeout"", 1255], [""http_502:EOF"", 17]]",{},{}
+exp08_correlation,N__independent,r03,valid,24000,2993,"[[""timeout"", 1993], [""http_502:dial tcp 127.0.0.1:8080: connect: conne"", 963], [""http_502:dial tcp 10.103.183.111:80: connect: co"", 25], [""http_502:EOF"", 11]]",{},{}
+exp08_correlation,N__uniform,r01,valid,24000,3928,"[[""timeout"", 3761], [""http_503:pending request queue full"", 108], [""http_502:dial tcp 127.0.0.1:8080: connect: conne"", 58], [""http_502:EOF"", 1]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp08_correlation,N__uniform,r02,valid,24000,3198,"[[""timeout"", 2885], [""http_502:dial tcp 127.0.0.1:8080: connect: conne"", 308], [""http_502:EOF"", 4], [""http_502:read tcp 127.0.0.1:60576->127.0.0.1:808"", 1]]","{""queue-proxy"": 0, ""user-container"": 7}","{""user-container:OOMKilled"": 7}"
+exp08_correlation,N__uniform,r03,valid,24000,4443,"[[""timeout"", 4379], [""http_503:pending request queue full"", 64]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp08_correlation,S__azure,r01,valid,2625,0,[],{},{}
+exp08_correlation,S__azure,r02,valid,2625,0,[],{},{}
+exp08_correlation,S__azure,r03,valid,2625,0,[],{},{}
+exp08_correlation,S__correlated,r01,valid,24000,40,"[[""timeout"", 40]]",{},{}
+exp08_correlation,S__correlated,r02,valid,24000,39,"[[""timeout"", 39]]",{},{}
+exp08_correlation,S__correlated,r03,valid,24000,29,"[[""timeout"", 29]]",{},{}
+exp08_correlation,S__independent,r01,valid,24000,0,[],{},{}
+exp08_correlation,S__independent,r02,valid,24000,0,[],{},{}
+exp08_correlation,S__independent,r03,valid,24000,0,[],{},{}
+exp08_correlation,S__uniform,r01,valid,24000,0,[],{},{}
+exp08_correlation,S__uniform,r02,valid,24000,0,[],{},{}
+exp08_correlation,S__uniform,r03,valid,24000,0,[],{},{}
+exp08_correlation,W__azure,r01,valid,2625,20,"[[""timeout"", 19], [""http_502:EOF"", 1]]",{},{}
+exp08_correlation,W__azure,r02,valid,2625,23,"[[""timeout"", 22], [""http_502:EOF"", 1]]",{},{}
+exp08_correlation,W__azure,r03,valid,2625,23,"[[""timeout"", 21], [""http_502:EOF"", 2]]",{},{}
+exp08_correlation,W__correlated,r01,valid,24000,7214,"[[""timeout"", 7214]]","{""queue-proxy"": 0, ""user-container"": 7}","{""user-container:Error"": 1, ""user-container:OOMKilled"": 6}"
+exp08_correlation,W__correlated,r02,valid,24000,8737,"[[""timeout"", 8688], [""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 22], [""http_503:pending request queue full"", 18], [""http_502:dial tcp 10.96.61.215:80: connect: conn"", 8]]","{""queue-proxy"": 0, ""user-container"": 3}","{""user-container:OOMKilled"": 1, ""user-container:Error"": 2}"
+exp08_correlation,W__correlated,r03,valid,24000,6493,"[[""timeout"", 6459], [""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 28], [""http_503:pending request queue full"", 2], [""http_502:EOF"", 1]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp08_correlation,W__independent,r01,valid,24000,3182,"[[""timeout"", 3029], [""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 93], [""http_502:dial tcp 10.109.219.240:80: connect: co"", 25], [""http_502:dial tcp 10.106.194.85:80: connect: con"", 21]]",{},{}
+exp08_correlation,W__independent,r02,valid,24000,4231,"[[""timeout"", 2564], [""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 1552], [""http_503:pending request queue full"", 45], [""http_502:dial tcp 10.97.109.87:80: connect: conn"", 27]]",{},{}
+exp08_correlation,W__independent,r03,valid,24000,4228,"[[""timeout"", 4226], [""http_503:pending request queue full"", 2]]",{},{}
+exp08_correlation,W__uniform,r01,valid,24000,3539,"[[""timeout"", 3439], [""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 60], [""http_503:pending request queue full"", 39], [""http_502:EOF"", 1]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp08_correlation,W__uniform,r02,valid,24000,4111,"[[""timeout"", 4111]]","{""queue-proxy"": 0, ""user-container"": 0}",{}
+exp08_correlation,W__uniform,r03,valid,24000,4661,"[[""timeout"", 4404], [""http_502:dial tcp 127.0.0.1:8095: connect: conne"", 239], [""http_502:dial tcp 10.104.180.214:80: connect: co"", 10], [""http_502:EOF"", 4]]","{""queue-proxy"": 0, ""user-container"": 0}",{}

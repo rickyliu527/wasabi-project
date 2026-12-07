@@ -1,0 +1,94 @@
+bash scripts/switch_knative.sh stock
+[2026-12-03T04:39:50+00:00] already stock
+.venv/bin/python scripts/smoke.py
+PASS  cluster_and_flavor  {"flavor": "stock", "images": {"controller": "gcr.io/knative-releases/knative.dev/serving/cmd/controller@sha256:b2134eada0ef0105acb0d824f5a1803d25f0ec6079cb0dd2c2ad2296b4697d89", "autoscaler": "gcr.io
+PASS  two_modules_correct  {"n": 2, "errors": ["", ""], "http": [200, 200]}
+PASS  same_pod_serves_both  {"pods": ["e4b02eea-0e33-4bcc-bd5e-834c743e31e8"]}
+PASS  pod_qos_burstable  {"qos": "Burstable"}
+PASS  threaded_cgroup_created  {"n_snapshots": 26, "example": [{"path": "/sys/fs/cgroup/kubepods.slice/kubepods-burstable.slice/kubepods-burstable-pode4b02eea_0e33_4bcc_bd5e_834c743e31e8.slice/cri-containerd-38056b639cb0a38466e2195
+PASS  cpu_max_from_header  {"seen": ["25000 100000"]}
+PASS  thread_assigned  {}
+PASS  quota_slows_execution  {"exec_ms_250m": 1378.0, "exec_ms_1000m": 351.0, "ratio": 3.93}
+PASS  wasm_memory_limit_traps  {"statuses": [500, 200], "errors": ["http_500:error while executing at wasm backtrace: 0: 0xcdb9 - memory-eedef96468c67bd1.was", ""], "restarts": [0, 0]}
+PASS  queue_proxy_metrics_listed  {"n": 8, "queue_like": []}
+PASS  group_N_correct  {"errors": ["", ""]}
+PASS  group_W_correct  {"errors": ["", ""]}
+PASS  group_W_one_module_only  {"status": [500]}
+PASS  collector_metrics_nonempty  {"samples": 117}
+
+SMOKE stock: PASS — evidence in /home/ubuntu/w/wasabi-project/results/raw/smoke/stock/20261203T043950
+for e in 01 02 03 04 05 06 07 08; do make exp$e ARGS="--flavor stock " || true; done
+make[1]: Entering directory '/home/ubuntu/w/wasabi-project'
+taskset -c 6-7 .venv/bin/python experiments/exp01_cold_start/run.py --flavor stock 
+[exp01_cold_start] valid=56 invalid/failed=0 skipped(resume)=0
+make[1]: Leaving directory '/home/ubuntu/w/wasabi-project'
+make[1]: Entering directory '/home/ubuntu/w/wasabi-project'
+taskset -c 6-7 .venv/bin/python experiments/exp02_memory_density/run.py --flavor stock 
+/home/ubuntu/w/wasabi-project/lib/wasabi_exp/stats.py:28: DtypeWarning: Columns (10) have mixed types. Specify dtype option on import or set low_memory=False.
+  df = pd.read_csv(path, na_values=["NA"], keep_default_na=True)
+/home/ubuntu/w/wasabi-project/lib/wasabi_exp/stats.py:28: DtypeWarning: Columns (10) have mixed types. Specify dtype option on import or set low_memory=False.
+  df = pd.read_csv(path, na_values=["NA"], keep_default_na=True)
+/home/ubuntu/w/wasabi-project/lib/wasabi_exp/stats.py:28: DtypeWarning: Columns (10) have mixed types. Specify dtype option on import or set low_memory=False.
+  df = pd.read_csv(path, na_values=["NA"], keep_default_na=True)
+/home/ubuntu/w/wasabi-project/lib/wasabi_exp/stats.py:28: DtypeWarning: Columns (10) have mixed types. Specify dtype option on import or set low_memory=False.
+  df = pd.read_csv(path, na_values=["NA"], keep_default_na=True)
+/home/ubuntu/w/wasabi-project/lib/wasabi_exp/stats.py:28: DtypeWarning: Columns (10) have mixed types. Specify dtype option on import or set low_memory=False.
+  df = pd.read_csv(path, na_values=["NA"], keep_default_na=True)
+/home/ubuntu/w/wasabi-project/lib/wasabi_exp/stats.py:28: DtypeWarning: Columns (10) have mixed types. Specify dtype option on import or set low_memory=False.
+  df = pd.read_csv(path, na_values=["NA"], keep_default_na=True)
+/home/ubuntu/w/wasabi-project/lib/wasabi_exp/stats.py:28: DtypeWarning: Columns (10) have mixed types. Specify dtype option on import or set low_memory=False.
+  df = pd.read_csv(path, na_values=["NA"], keep_default_na=True)
+/home/ubuntu/w/wasabi-project/lib/wasabi_exp/stats.py:28: DtypeWarning: Columns (10) have mixed types. Specify dtype option on import or set low_memory=False.
+  df = pd.read_csv(path, na_values=["NA"], keep_default_na=True)
+/home/ubuntu/w/wasabi-project/lib/wasabi_exp/stats.py:28: DtypeWarning: Columns (12) have mixed types. Specify dtype option on import or set low_memory=False.
+  df = pd.read_csv(path, na_values=["NA"], keep_default_na=True)
+/home/ubuntu/w/wasabi-project/lib/wasabi_exp/stats.py:28: DtypeWarning: Columns (10) have mixed types. Specify dtype option on import or set low_memory=False.
+  df = pd.read_csv(path, na_values=["NA"], keep_default_na=True)
+/home/ubuntu/w/wasabi-project/lib/wasabi_exp/stats.py:28: DtypeWarning: Columns (10) have mixed types. Specify dtype option on import or set low_memory=False.
+  df = pd.read_csv(path, na_values=["NA"], keep_default_na=True)
+/home/ubuntu/w/wasabi-project/lib/wasabi_exp/stats.py:28: DtypeWarning: Columns (10) have mixed types. Specify dtype option on import or set low_memory=False.
+  df = pd.read_csv(path, na_values=["NA"], keep_default_na=True)
+/home/ubuntu/w/wasabi-project/lib/wasabi_exp/stats.py:28: DtypeWarning: Columns (10) have mixed types. Specify dtype option on import or set low_memory=False.
+  df = pd.read_csv(path, na_values=["NA"], keep_default_na=True)
+/home/ubuntu/w/wasabi-project/lib/wasabi_exp/stats.py:28: DtypeWarning: Columns (10) have mixed types. Specify dtype option on import or set low_memory=False.
+  df = pd.read_csv(path, na_values=["NA"], keep_default_na=True)
+/home/ubuntu/w/wasabi-project/lib/wasabi_exp/stats.py:28: DtypeWarning: Columns (10) have mixed types. Specify dtype option on import or set low_memory=False.
+  df = pd.read_csv(path, na_values=["NA"], keep_default_na=True)
+[exp02_memory_density] valid=54 invalid/failed=0 skipped(resume)=0
+make[1]: Leaving directory '/home/ubuntu/w/wasabi-project'
+make[1]: Entering directory '/home/ubuntu/w/wasabi-project'
+taskset -c 6-7 .venv/bin/python experiments/exp03_throughput/run.py --flavor stock 
+[exp03_throughput] valid=82 invalid/failed=8 skipped(resume)=0
+make[1]: *** [Makefile:51: exp03] Error 2
+make[1]: Leaving directory '/home/ubuntu/w/wasabi-project'
+make[1]: Entering directory '/home/ubuntu/w/wasabi-project'
+taskset -c 6-7 .venv/bin/python experiments/exp04_autoscaling/run.py --flavor stock 
+[exp04_autoscaling] valid=27 invalid/failed=0 skipped(resume)=0
+make[1]: Leaving directory '/home/ubuntu/w/wasabi-project'
+make[1]: Entering directory '/home/ubuntu/w/wasabi-project'
+taskset -c 6-7 .venv/bin/python experiments/exp05_queuing/run.py --flavor stock 
+[exp05_queuing] S__m10_10_80__high/r01 INVALID: expected exactly 1 ready replica, got 0
+[exp05_queuing] S__m10_10_80__high/r02 INVALID: expected exactly 1 ready replica, got 0
+[exp05_queuing] S__m10_10_80__mid/r02 INVALID: expected exactly 1 ready replica, got 0
+[exp05_queuing] S__m10_10_80__mid/r03 INVALID: expected exactly 1 ready replica, got 0
+[exp05_queuing] S-fair__m33_34_33__mid/r03 INVALID: expected exactly 1 ready replica, got 0
+[exp05_queuing] valid=52 invalid/failed=5 skipped(resume)=0
+make[1]: *** [Makefile:55: exp05] Error 2
+make[1]: Leaving directory '/home/ubuntu/w/wasabi-project'
+make[1]: Entering directory '/home/ubuntu/w/wasabi-project'
+taskset -c 6-7 .venv/bin/python experiments/exp06_overbooking/run.py --flavor stock 
+[exp06_overbooking] valid=0 invalid/failed=0 skipped(resume)=0
+make[1]: Leaving directory '/home/ubuntu/w/wasabi-project'
+make[1]: Entering directory '/home/ubuntu/w/wasabi-project'
+taskset -c 6-7 .venv/bin/python experiments/exp07_isolation/run.py --flavor stock 
+[exp07_isolation] valid=48 invalid/failed=0 skipped(resume)=0
+make[1]: Leaving directory '/home/ubuntu/w/wasabi-project'
+make[1]: Entering directory '/home/ubuntu/w/wasabi-project'
+.venv/bin/python experiments/exp08_correlation/make_traces.py
+uniform      requests=24000 agg_mean=40.0 agg_peak=40 sum_peaks=40 cv=0.000 pearson=nan
+independent  requests=24000 agg_mean=40.0 agg_peak=55 sum_peaks=160 cv=0.292 pearson=-0.004
+correlated   requests=24000 agg_mean=40.0 agg_peak=160 sum_peaks=160 cv=1.342 pearson=0.982
+azure        requests=2625 agg_mean=4.4 agg_peak=23 sum_peaks=60 cv=0.860 pearson=0.001
+taskset -c 6-7 .venv/bin/python experiments/exp08_correlation/run.py --flavor stock 
+[exp08_correlation] valid=36 invalid/failed=0 skipped(resume)=0
+make[1]: Leaving directory '/home/ubuntu/w/wasabi-project'

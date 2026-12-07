@@ -1,0 +1,240 @@
+{
+  "experiment": "exp03_throughput",
+  "case": "S__cpu__rps0500",
+  "run_id": "r03",
+  "start": "2026-12-04T07:20:02.648+00:00",
+  "end": "2026-12-04T07:22:57.294+00:00",
+  "seed": 303,
+  "config_hash": "51432967376f82db",
+  "git": {
+    "wasabi": "20130855e729179aafe2668667081c20b3b96802",
+    "wasmbox": "153a705340752c72a4495d6c569337efa7b384cc",
+    "fork": "3b9d00f56ec6451034fb0d85731ece0869cfedcc",
+    "project": "HEAD"
+  },
+  "validity": "invalid",
+  "invalid_reason": "client bottleneck: max lag 1064.553 ms",
+  "case_params": {
+    "id": "S__cpu__rps0500",
+    "group": "S",
+    "workload": "cpu",
+    "rps": 500,
+    "flavor": "stock"
+  },
+  "cluster": {
+    "context": "kubernetes-admin@wasabi",
+    "namespace": "wasabi-exp",
+    "knative_flavor": "stock",
+    "knative_images": {
+      "controller": "gcr.io/knative-releases/knative.dev/serving/cmd/controller@sha256:b2134eada0ef0105acb0d824f5a1803d25f0ec6079cb0dd2c2ad2296b4697d89",
+      "autoscaler": "gcr.io/knative-releases/knative.dev/serving/cmd/autoscaler@sha256:2c6f0796b2f5c387079a4476c1bf04faae452dccb56157a43cb2a8791559fff6",
+      "activator": "gcr.io/knative-releases/knative.dev/serving/cmd/activator@sha256:ee130d9e7e217b4cb4d844881491688e20f3a91a0e4de750eb663ec5db30a162",
+      "webhook": "gcr.io/knative-releases/knative.dev/serving/cmd/webhook@sha256:d138fd82b127b11216c46b8afc83d6bf97d63b9828894255211c4d6afd5a0a93",
+      "queue-proxy": "gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:56142833a9f87213e055045f0ea59c3f00f024d095c052f7669f7b9d77c55e54"
+    },
+    "node": "wasabi-exp-vm",
+    "node_info": {
+      "architecture": "amd64",
+      "bootID": "26ebb0a5-4cec-4b96-b33d-f9588262ab15",
+      "containerRuntimeVersion": "containerd://1.7.29",
+      "kernelVersion": "7.0.0-1013-oracle",
+      "kubeProxyVersion": "v1.30.14",
+      "kubeletVersion": "v1.30.14",
+      "machineID": "6b78636625d5425f981998fba47d7e85",
+      "operatingSystem": "linux",
+      "osImage": "Ubuntu 24.04.5 LTS",
+      "systemUUID": "6b786366-25d5-425f-9819-98fba47d7e85"
+    },
+    "node_capacity": {
+      "cpu": "8",
+      "ephemeral-storage": "100476656Ki",
+      "hugepages-1Gi": "0",
+      "hugepages-2Mi": "0",
+      "memory": "32855680Ki",
+      "pods": "400"
+    },
+    "node_allocatable": {
+      "cpu": "6",
+      "ephemeral-storage": "100476656Ki",
+      "hugepages-1Gi": "0",
+      "hugepages-2Mi": "0",
+      "memory": "31807104Ki",
+      "pods": "400"
+    }
+  },
+  "module_sha256": {
+    "app000": "3f34962dff2b71361c223e320b1fcb99ecc07e4b2752ae9f287dd44fb382cb18",
+    "app001": "3f34962dff2b71361c223e320b1fcb99ecc07e4b2752ae9f287dd44fb382cb18",
+    "app002": "3f34962dff2b71361c223e320b1fcb99ecc07e4b2752ae9f287dd44fb382cb18",
+    "app003": "3f34962dff2b71361c223e320b1fcb99ecc07e4b2752ae9f287dd44fb382cb18",
+    "app004": "3f34962dff2b71361c223e320b1fcb99ecc07e4b2752ae9f287dd44fb382cb18",
+    "app005": "3f34962dff2b71361c223e320b1fcb99ecc07e4b2752ae9f287dd44fb382cb18",
+    "app006": "3f34962dff2b71361c223e320b1fcb99ecc07e4b2752ae9f287dd44fb382cb18",
+    "app007": "3f34962dff2b71361c223e320b1fcb99ecc07e4b2752ae9f287dd44fb382cb18",
+    "app008": "3f34962dff2b71361c223e320b1fcb99ecc07e4b2752ae9f287dd44fb382cb18",
+    "app009": "3f34962dff2b71361c223e320b1fcb99ecc07e4b2752ae9f287dd44fb382cb18"
+  },
+  "services": [
+    "s-shared"
+  ],
+  "group_spec": {
+    "group": "S",
+    "apps": [
+      {
+        "app_id": "app000",
+        "kind": "prime"
+      },
+      {
+        "app_id": "app001",
+        "kind": "prime"
+      },
+      {
+        "app_id": "app002",
+        "kind": "prime"
+      },
+      {
+        "app_id": "app003",
+        "kind": "prime"
+      },
+      {
+        "app_id": "app004",
+        "kind": "prime"
+      },
+      {
+        "app_id": "app005",
+        "kind": "prime"
+      },
+      {
+        "app_id": "app006",
+        "kind": "prime"
+      },
+      {
+        "app_id": "app007",
+        "kind": "prime"
+      },
+      {
+        "app_id": "app008",
+        "kind": "prime"
+      },
+      {
+        "app_id": "app009",
+        "kind": "prime"
+      }
+    ],
+    "resources": {
+      "cpu_request": "1950m",
+      "cpu_limit": "3900m",
+      "mem_request": "2016Mi",
+      "mem_limit": "4032Mi"
+    },
+    "scaling": {
+      "min_scale": 1,
+      "max_scale": 1,
+      "initial_scale": 1,
+      "metric": "concurrency",
+      "target": null,
+      "target_utilization": null,
+      "container_concurrency": 0,
+      "window": "60s",
+      "panic_window_pct": 10.0,
+      "panic_threshold_pct": 200.0,
+      "retention": "0s",
+      "target_burst_capacity": null
+    },
+    "superpod": null,
+    "wasmbox": {
+      "honor_resource_headers": true,
+      "per_request_cgroup": true,
+      "eager_free": true,
+      "log_level": "info",
+      "reporting_period_ms": 50,
+      "metrics_window": 5,
+      "memory_limit_mb": 650000
+    },
+    "run_label": "r03",
+    "extra_annotations": {
+      "queue.sidecar.serving.knative.dev/cpu-resource-request": "50m",
+      "queue.sidecar.serving.knative.dev/cpu-resource-limit": "100m",
+      "queue.sidecar.serving.knative.dev/memory-resource-request": "32Mi",
+      "queue.sidecar.serving.knative.dev/memory-resource-limit": "64Mi"
+    },
+    "shared_name": null
+  },
+  "routing": {
+    "app000": {
+      "service": "s-shared",
+      "path": "/app000.cwasm",
+      "host": "s-shared.wasabi-exp.wasabi.local"
+    },
+    "app001": {
+      "service": "s-shared",
+      "path": "/app001.cwasm",
+      "host": "s-shared.wasabi-exp.wasabi.local"
+    },
+    "app002": {
+      "service": "s-shared",
+      "path": "/app002.cwasm",
+      "host": "s-shared.wasabi-exp.wasabi.local"
+    },
+    "app003": {
+      "service": "s-shared",
+      "path": "/app003.cwasm",
+      "host": "s-shared.wasabi-exp.wasabi.local"
+    },
+    "app004": {
+      "service": "s-shared",
+      "path": "/app004.cwasm",
+      "host": "s-shared.wasabi-exp.wasabi.local"
+    },
+    "app005": {
+      "service": "s-shared",
+      "path": "/app005.cwasm",
+      "host": "s-shared.wasabi-exp.wasabi.local"
+    },
+    "app006": {
+      "service": "s-shared",
+      "path": "/app006.cwasm",
+      "host": "s-shared.wasabi-exp.wasabi.local"
+    },
+    "app007": {
+      "service": "s-shared",
+      "path": "/app007.cwasm",
+      "host": "s-shared.wasabi-exp.wasabi.local"
+    },
+    "app008": {
+      "service": "s-shared",
+      "path": "/app008.cwasm",
+      "host": "s-shared.wasabi-exp.wasabi.local"
+    },
+    "app009": {
+      "service": "s-shared",
+      "path": "/app009.cwasm",
+      "host": "s-shared.wasabi-exp.wasabi.local"
+    }
+  },
+  "per_pod_resources": {
+    "cpu_request": "1950m",
+    "cpu_limit": "3900m",
+    "mem_request": "2016Mi",
+    "mem_limit": "4032Mi"
+  },
+  "measure_window_unix": [
+    1796368836.232647,
+    1796368957.2939734
+  ],
+  "result": {
+    "loadgen": {
+      "t0_unix": 1796368836.8966434,
+      "offered": 60000,
+      "sent": 59967,
+      "dropped": 33,
+      "completed": 30832,
+      "failed_transport_or_timeout": 29135,
+      "http_errors": 30754,
+      "correct": 78,
+      "conservation_ok": true,
+      "max_send_lag_ms": 1064.553
+    }
+  },
+  "collector_samples": 175
+}

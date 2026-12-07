@@ -1,0 +1,9 @@
+40
+uniform      requests=24000 agg_mean=40.0 agg_peak=40 sum_peaks=40 cv=0.000 pearson=nan
+independent  requests=24000 agg_mean=40.0 agg_peak=55 sum_peaks=160 cv=0.292 pearson=-0.004
+correlated   requests=24000 agg_mean=40.0 agg_peak=160 sum_peaks=160 cv=1.342 pearson=0.982
+azure        requests=2625 agg_mean=4.4 agg_peak=23 sum_peaks=60 cv=0.860 pearson=0.001
+7dc4b482feb3419eb5065be3369ac0cdc33650044f2df039b4ed3d4ea66c73d8  experiments/exp08_correlation/traces/azure.csv
+fb71b400bfbd33d882373f47ebcffcc6a2765c69af88186519b0392303eec6ea  experiments/exp08_correlation/traces/correlated.csv
+8f553f5c76d84ce11d1031ca3057d38adbed332791a13b00ca93d2ac6abe4a06  experiments/exp08_correlation/traces/independent.csv
+9179f542f1dba1367b73d56f34141a42eaef42fdb70c96bc80b955b88c98b462  experiments/exp08_correlation/traces/uniform.csv

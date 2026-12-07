@@ -1,0 +1,13 @@
+group,run_id,max_sustainable_apps,first_failing_apps,censored,probes,failure_modes
+F,r01,307,308,NA,13,slo
+F,r02,298,300,NA,13,slo
+F,r03,317,318,NA,13,slo
+N,r01,40,42,NA,8,deploy_failed:TimeoutError
+N,r02,40,42,NA,8,deploy_failed:TimeoutError
+N,r03,40,42,NA,8,deploy_failed:TimeoutError
+S,r01,293,295,NA,13,slo
+S,r02,278,280,NA,13,slo
+S,r03,297,298,NA,13,slo
+W,r01,40,42,NA,8,deploy_failed:TimeoutError
+W,r02,40,42,NA,8,deploy_failed:TimeoutError
+W,r03,40,42,NA,8,deploy_failed:TimeoutError

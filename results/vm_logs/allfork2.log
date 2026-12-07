@@ -1,0 +1,383 @@
+=== all-fork pass 1 Sun Dec  6 05:52:24 UTC 2026
+bash scripts/switch_knative.sh fork
+[2026-12-06T05:52:24+00:00] switching Knative: none -> fork
+[2026-12-06T05:52:24+00:00] + git clone --quiet --shared --no-checkout /home/ubuntu/w/wasabi-project/upstream/wasabi/resource-aware-knative-serving /home/ubuntu/w/wasabi-project/build/fork-src
+[2026-12-06T05:52:24+00:00]   rc=0
+[2026-12-06T05:52:24+00:00] + git -C /home/ubuntu/w/wasabi-project/build/fork-src checkout --quiet 3b9d00f56ec6451034fb0d85731ece0869cfedcc
+[2026-12-06T05:52:25+00:00]   rc=0
+[2026-12-06T05:52:25+00:00] + git -C /home/ubuntu/w/wasabi-project/build/fork-src apply --index /home/ubuntu/w/wasabi-project/patches/fork/0001-F1-runtime-sp-capacity-admin-API-for-superpod-Resour.patch
+[2026-12-06T05:52:25+00:00]   rc=0
+[2026-12-06T05:52:25+00:00] + git -C /home/ubuntu/w/wasabi-project/build/fork-src apply --index /home/ubuntu/w/wasabi-project/patches/fork/0002-F2-pass-resourceUtilizationThreshold-to-queue-proxy-.patch
+[2026-12-06T05:52:25+00:00]   rc=0
+[2026-12-06T05:52:25+00:00] + go test ./pkg/queue/ -run ^(TestResourceBreaker(NoOverAdmissionUnderCapacityChanges|LowerThenRaiseCapacity|QueueDepthAccessor|InvalidConstructor|ReserveOverload|UpdateConcurrency)|TestResourceSemaphore.*|TestBreaker.*|TestSemaphore.*|TestHandlerBreaker.*)$ -count=1 -timeout 300s
+ok  	knative.dev/serving/pkg/queue	0.815s
+[2026-12-06T05:52:27+00:00]   rc=0
+[2026-12-06T05:52:27+00:00] + go test ./pkg/queue/ -run ^TestResourceBreaker(OverloadMixed|Overload|Queueing|NoOverload|Cancel|K11OversizedWaiterStarvesFittingWaiter)$ -count=1 -timeout 120s
+--- FAIL: TestResourceBreakerK11OversizedWaiterStarvesFittingWaiter (1.04s)
+    sp_breaker_capacity_test.go:154: K11: 128-unit waiter not admitted with running=0 capacity=250
+panic: runtime error: invalid memory address or nil pointer dereference
+[signal SIGSEGV: segmentation violation code=0x1 addr=0x0 pc=0xeb51f8]
+
+goroutine 44 [running]:
+knative.dev/serving/pkg/queue.(*resourceSemaphore).acquire(0xc00040e1e0, {0x12d8bb0, 0x1b27100}, 0x1)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:190 +0x78
+knative.dev/serving/pkg/queue.(*ResourceBreaker).Maybe(0x0?, {0x12d8bb0?, 0x1b27100?}, 0x1, 0xc00008bfc0)
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker.go:112 +0xb7
+knative.dev/serving/pkg/queue.(*resourceRequestor).requestWithContext.func1()
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_test.go:338 +0x47
+created by knative.dev/serving/pkg/queue.(*resourceRequestor).requestWithContext in goroutine 42
+	/home/ubuntu/w/wasabi-project/build/fork-src/pkg/queue/sp_breaker_test.go:337 +0x86
+FAIL	knative.dev/serving/pkg/queue	1.055s
+FAIL
+[2026-12-06T05:52:29+00:00]   rc=1
+[2026-12-06T05:52:29+00:00] known upstream test defects reproduced (K10/K11), not a gate
+[2026-12-06T05:52:29+00:00] + ko resolve -R -f config/core/ (KO_DOCKER_REPO=localhost:5000/knative-fork)
+[2026-12-06T05:53:54+00:00] fork manifest: 12 CRDs
+[2026-12-06T05:53:54+00:00] + kc apply -f /home/ubuntu/w/wasabi-project/deployment/knative-installed/fork-serving-core.yaml -l knative.dev/crd-install=true
+customresourcedefinition.apiextensions.k8s.io/images.caching.internal.knative.dev unchanged
+customresourcedefinition.apiextensions.k8s.io/certificates.networking.internal.knative.dev created
+customresourcedefinition.apiextensions.k8s.io/configurations.serving.knative.dev created
+customresourcedefinition.apiextensions.k8s.io/clusterdomainclaims.networking.internal.knative.dev created
+customresourcedefinition.apiextensions.k8s.io/domainmappings.serving.knative.dev created
+customresourcedefinition.apiextensions.k8s.io/ingresses.networking.internal.knative.dev created
+customresourcedefinition.apiextensions.k8s.io/metrics.autoscaling.internal.knative.dev created
+customresourcedefinition.apiextensions.k8s.io/podautoscalers.autoscaling.internal.knative.dev created
+customresourcedefinition.apiextensions.k8s.io/revisions.serving.knative.dev created
+customresourcedefinition.apiextensions.k8s.io/routes.serving.knative.dev created
+customresourcedefinition.apiextensions.k8s.io/serverlessservices.networking.internal.knative.dev created
+customresourcedefinition.apiextensions.k8s.io/services.serving.knative.dev created
+error: resource mapping not found for name: "routing-serving-certs" namespace: "knative-serving" from "/home/ubuntu/w/wasabi-project/deployment/knative-installed/fork-serving-core.yaml": no matches for kind "Certificate" in version "networking.internal.knative.dev/v1alpha1"
+ensure CRDs are installed first
+[2026-12-06T05:53:55+00:00]   rc=1
+[2026-12-06T05:53:55+00:00] + kc wait --for=condition=Established crd --all --timeout=120s
+customresourcedefinition.apiextensions.k8s.io/certificates.networking.internal.knative.dev condition met
+customresourcedefinition.apiextensions.k8s.io/clusterdomainclaims.networking.internal.knative.dev condition met
+customresourcedefinition.apiextensions.k8s.io/configurations.serving.knative.dev condition met
+customresourcedefinition.apiextensions.k8s.io/domainmappings.serving.knative.dev condition met
+customresourcedefinition.apiextensions.k8s.io/images.caching.internal.knative.dev condition met
+customresourcedefinition.apiextensions.k8s.io/ingresses.networking.internal.knative.dev condition met
+customresourcedefinition.apiextensions.k8s.io/metrics.autoscaling.internal.knative.dev condition met
+customresourcedefinition.apiextensions.k8s.io/podautoscalers.autoscaling.internal.knative.dev condition met
+customresourcedefinition.apiextensions.k8s.io/revisions.serving.knative.dev condition met
+customresourcedefinition.apiextensions.k8s.io/routes.serving.knative.dev condition met
+customresourcedefinition.apiextensions.k8s.io/serverlessservices.networking.internal.knative.dev condition met
+customresourcedefinition.apiextensions.k8s.io/services.serving.knative.dev condition met
+[2026-12-06T05:53:56+00:00]   rc=0
+[2026-12-06T05:53:56+00:00] + kc apply -f /home/ubuntu/w/wasabi-project/deployment/knative-installed/fork-serving-core.yaml
+namespace/knative-serving unchanged
+role.rbac.authorization.k8s.io/knative-serving-activator created
+clusterrole.rbac.authorization.k8s.io/knative-serving-activator-cluster created
+clusterrole.rbac.authorization.k8s.io/knative-serving-aggregated-addressable-resolver created
+clusterrole.rbac.authorization.k8s.io/knative-serving-addressable-resolver created
+clusterrole.rbac.authorization.k8s.io/knative-serving-namespaced-admin created
+clusterrole.rbac.authorization.k8s.io/knative-serving-namespaced-edit created
+clusterrole.rbac.authorization.k8s.io/knative-serving-namespaced-view created
+clusterrole.rbac.authorization.k8s.io/knative-serving-core created
+clusterrole.rbac.authorization.k8s.io/knative-serving-podspecable-binding created
+serviceaccount/controller unchanged
+clusterrole.rbac.authorization.k8s.io/knative-serving-admin unchanged
+clusterrolebinding.rbac.authorization.k8s.io/knative-serving-controller-admin unchanged
+clusterrolebinding.rbac.authorization.k8s.io/knative-serving-controller-addressable-resolver unchanged
+serviceaccount/activator unchanged
+rolebinding.rbac.authorization.k8s.io/knative-serving-activator unchanged
+clusterrolebinding.rbac.authorization.k8s.io/knative-serving-activator-cluster unchanged
+customresourcedefinition.apiextensions.k8s.io/images.caching.internal.knative.dev unchanged
+certificate.networking.internal.knative.dev/routing-serving-certs created
+customresourcedefinition.apiextensions.k8s.io/certificates.networking.internal.knative.dev unchanged
+customresourcedefinition.apiextensions.k8s.io/configurations.serving.knative.dev unchanged
+customresourcedefinition.apiextensions.k8s.io/clusterdomainclaims.networking.internal.knative.dev unchanged
+customresourcedefinition.apiextensions.k8s.io/domainmappings.serving.knative.dev unchanged
+customresourcedefinition.apiextensions.k8s.io/ingresses.networking.internal.knative.dev unchanged
+customresourcedefinition.apiextensions.k8s.io/metrics.autoscaling.internal.knative.dev unchanged
+customresourcedefinition.apiextensions.k8s.io/podautoscalers.autoscaling.internal.knative.dev unchanged
+customresourcedefinition.apiextensions.k8s.io/revisions.serving.knative.dev unchanged
+customresourcedefinition.apiextensions.k8s.io/routes.serving.knative.dev unchanged
+customresourcedefinition.apiextensions.k8s.io/serverlessservices.networking.internal.knative.dev unchanged
+customresourcedefinition.apiextensions.k8s.io/services.serving.knative.dev unchanged
+image.caching.internal.knative.dev/queue-proxy unchanged
+configmap/config-autoscaler created
+configmap/config-certmanager created
+configmap/config-defaults created
+configmap/config-deployment created
+configmap/config-domain created
+configmap/config-features created
+configmap/config-gc created
+configmap/config-leader-election created
+configmap/config-logging created
+configmap/config-network created
+configmap/config-observability created
+configmap/config-tracing created
+horizontalpodautoscaler.autoscaling/activator created
+poddisruptionbudget.policy/activator-pdb created
+deployment.apps/activator created
+service/activator-service created
+deployment.apps/autoscaler created
+service/autoscaler created
+deployment.apps/controller created
+service/controller created
+horizontalpodautoscaler.autoscaling/webhook created
+poddisruptionbudget.policy/webhook-pdb created
+deployment.apps/webhook created
+service/webhook created
+validatingwebhookconfiguration.admissionregistration.k8s.io/config.webhook.serving.knative.dev created
+mutatingwebhookconfiguration.admissionregistration.k8s.io/webhook.serving.knative.dev created
+validatingwebhookconfiguration.admissionregistration.k8s.io/validation.webhook.serving.knative.dev created
+secret/webhook-certs created
+[2026-12-06T05:53:58+00:00]   rc=0
+[2026-12-06T05:53:58+00:00] + kc apply -f https://github.com/knative/net-kourier/releases/download/knative-v1.15.1/kourier.yaml
+namespace/kourier-system created
+configmap/kourier-bootstrap created
+configmap/config-kourier created
+serviceaccount/net-kourier created
+clusterrole.rbac.authorization.k8s.io/net-kourier created
+clusterrolebinding.rbac.authorization.k8s.io/net-kourier created
+deployment.apps/net-kourier-controller created
+service/net-kourier-controller created
+deployment.apps/3scale-kourier-gateway created
+service/kourier created
+service/kourier-internal created
+horizontalpodautoscaler.autoscaling/3scale-kourier-gateway created
+poddisruptionbudget.policy/3scale-kourier-gateway-pdb created
+[2026-12-06T05:53:59+00:00]   rc=0
+[2026-12-06T05:53:59+00:00] + kc patch configmap/config-network -n knative-serving --type merge -p {"data":{"ingress-class":"kourier.ingress.networking.knative.dev"}}
+configmap/config-network patched
+[2026-12-06T05:53:59+00:00]   rc=0
+[2026-12-06T05:53:59+00:00] + kc patch configmap/config-domain -n knative-serving --type merge -p {"data":{"wasabi.local":""}}
+configmap/config-domain patched
+[2026-12-06T05:53:59+00:00]   rc=0
+[2026-12-06T05:53:59+00:00] + kc patch configmap/config-features -n knative-serving --type merge -p {"data":{
+    "kubernetes.podspec-persistent-volume-claim":"enabled","kubernetes.podspec-persistent-volume-write":"enabled",
+    "kubernetes.podspec-fieldref":"enabled","kubernetes.podspec-volumes-emptydir":"enabled"}}
+configmap/config-features patched
+[2026-12-06T05:53:59+00:00]   rc=0
+[2026-12-06T05:53:59+00:00] + kc patch configmap/config-autoscaler -n knative-serving --type merge -p {"data":{
+    "allow-zero-initial-scale":"true","scale-to-zero-grace-period":"10s","enable-scale-to-zero":"true"}}
+configmap/config-autoscaler patched
+[2026-12-06T05:53:59+00:00]   rc=0
+[2026-12-06T05:53:59+00:00] + kc -n kourier-system patch svc kourier --type merge -p {"spec":{"type":"NodePort","ports":[{"name":"http2","port":80,"targetPort":8080,"nodePort":31080,"protocol":"TCP"}]}}
+service/kourier patched
+[2026-12-06T05:53:59+00:00]   rc=0
+[2026-12-06T05:53:59+00:00] + create/update configmap knative-serving/wasabi-flavor flavor=fork
+[2026-12-06T05:54:00+00:00] + kc wait --for=condition=Available deployment --all -n knative-serving --timeout=600s
+deployment.apps/activator condition met
+deployment.apps/autoscaler condition met
+deployment.apps/controller condition met
+deployment.apps/net-kourier-controller condition met
+deployment.apps/webhook condition met
+[2026-12-06T05:54:03+00:00]   rc=0
+[2026-12-06T05:54:03+00:00] + kc wait --for=condition=Available deployment --all -n kourier-system --timeout=600s
+deployment.apps/3scale-kourier-gateway condition met
+[2026-12-06T05:54:14+00:00]   rc=0
+controller: localhost:5000/knative-fork/controller-f6fdb41c6acbc726e29a3104ff2ef720@sha256:5cd4e0548ad2ede279c776d7af5b3be25a525bdac78f10fa2f71d9af7a00ff1b
+autoscaler: localhost:5000/knative-fork/autoscaler-12c0fa24db31956a7cfa673210e4fa13@sha256:e8df38b91ac7130deddb460d9dab7919c2895d8a412e892d62eb927c9c11f437
+activator: localhost:5000/knative-fork/activator-ecd51ca5034883acbe737fde417a3d86@sha256:9951187fcf446ad259f70f4d00a413885663095c58da5ad42b003b8509384e3a
+webhook: localhost:5000/knative-fork/webhook-261c6506fca17bc41be50b3461f98f1c@sha256:28d6660e1bd3a2b0ac8b7b4b4eb94dce3ce3ef0fd9a5c2ca01007bda85b74bca
+queue-proxy: localhost:5000/knative-fork/queue-39be6f1d08a095bd076a71d288d295b6@sha256:939fc3986083289a45a044b6d6e91f1ac2bc092a7be5e7be7db01a4f61b09395
+[2026-12-06T05:54:15+00:00] + kc explain revision.spec.concurrentResourceRequest
+GROUP:      serving.knative.dev
+KIND:       Revision
+VERSION:    v1
+
+FIELD: concurrentResourceRequest <integer>
+
+
+DESCRIPTION:
+    ConcurrentResourceRequest specifies the maximum allowed in-flight
+    (concurrent)
+    resource requests for the Revision.
+    
+
+[2026-12-06T05:54:15+00:00]   rc=0
+[2026-12-06T05:54:15+00:00] + kc explain revision.spec.resourceUtilizationThreshold
+GROUP:      serving.knative.dev
+KIND:       Revision
+VERSION:    v1
+
+FIELD: resourceUtilizationThreshold <number>
+
+
+DESCRIPTION:
+    ResourceUtilizationThreshold specifies the maximum resource utilization for
+    admitting new requests to the user container (i.e., superpod).
+    
+
+[2026-12-06T05:54:15+00:00]   rc=0
+[2026-12-06T05:54:15+00:00] fork Knative (3b9d00f56ec6451034fb0d85731ece0869cfedcc + patches) ready
+.venv/bin/python scripts/smoke.py
+PASS  cluster_and_flavor  {"flavor": "fork", "images": {"controller": "localhost:5000/knative-fork/controller-f6fdb41c6acbc726e29a3104ff2ef720@sha256:5cd4e0548ad2ede279c776d7af5b3be25a525bdac78f10fa2f71d9af7a00ff1b", "autoscal
+PASS  two_modules_correct  {"n": 2, "errors": ["", ""], "http": [200, 200]}
+PASS  same_pod_serves_both  {"pods": ["7452e181-4601-4a88-a399-5b251c2c2cb7"]}
+PASS  pod_qos_burstable  {"qos": "Burstable"}
+PASS  threaded_cgroup_created  {"n_snapshots": 27, "example": [{"path": "/sys/fs/cgroup/kubepods.slice/kubepods-burstable.slice/kubepods-burstable-pod7452e181_4601_4a88_a399_5b251c2c2cb7.slice/cri-containerd-8cfcbe04bea23447b773275
+PASS  cpu_max_from_header  {"seen": ["25000 100000"]}
+PASS  thread_assigned  {}
+PASS  quota_slows_execution  {"exec_ms_250m": 1325.0, "exec_ms_1000m": 351.0, "ratio": 3.77}
+PASS  wasm_memory_limit_traps  {"statuses": [500, 200], "errors": ["http_500:error while executing at wasm backtrace: 0: 0xcdb9 - memory-eedef96468c67bd1.was", ""], "restarts": [0, 0]}
+PASS  fork_sp_capacity_api  {"before": {"capacity_units": 512, "running_units": 0, "inflight_units": 0, "queue_depth_units": 1024, "unix_ms": 1796536467918}, "after": {"capacity_units": 300, "running_units": 0, "inflight_units":
+PASS  collector_metrics_nonempty  {"samples": 53}
+
+SMOKE fork: PASS — evidence in /home/ubuntu/w/wasabi-project/results/raw/smoke/fork/20261206T055415
+for e in 01 02 03 04 05 06 07 08; do make exp$e ARGS="--flavor fork " || true; done
+make[1]: Entering directory '/home/ubuntu/w/wasabi-project'
+taskset -c 6-7 .venv/bin/python experiments/exp01_cold_start/run.py --flavor fork 
+[exp01_cold_start] valid=24 invalid/failed=0 skipped(resume)=0
+make[1]: Leaving directory '/home/ubuntu/w/wasabi-project'
+make[1]: Entering directory '/home/ubuntu/w/wasabi-project'
+taskset -c 6-7 .venv/bin/python experiments/exp02_memory_density/run.py --flavor fork 
+/home/ubuntu/w/wasabi-project/lib/wasabi_exp/stats.py:28: DtypeWarning: Columns (10) have mixed types. Specify dtype option on import or set low_memory=False.
+  df = pd.read_csv(path, na_values=["NA"], keep_default_na=True)
+/home/ubuntu/w/wasabi-project/lib/wasabi_exp/stats.py:28: DtypeWarning: Columns (10) have mixed types. Specify dtype option on import or set low_memory=False.
+  df = pd.read_csv(path, na_values=["NA"], keep_default_na=True)
+/home/ubuntu/w/wasabi-project/lib/wasabi_exp/stats.py:28: DtypeWarning: Columns (10) have mixed types. Specify dtype option on import or set low_memory=False.
+  df = pd.read_csv(path, na_values=["NA"], keep_default_na=True)
+[exp02_memory_density] valid=18 invalid/failed=0 skipped(resume)=0
+make[1]: Leaving directory '/home/ubuntu/w/wasabi-project'
+make[1]: Entering directory '/home/ubuntu/w/wasabi-project'
+taskset -c 6-7 .venv/bin/python experiments/exp03_throughput/run.py --flavor fork 
+[exp03_throughput] valid=30 invalid/failed=0 skipped(resume)=0
+make[1]: Leaving directory '/home/ubuntu/w/wasabi-project'
+make[1]: Entering directory '/home/ubuntu/w/wasabi-project'
+taskset -c 6-7 .venv/bin/python experiments/exp04_autoscaling/run.py --flavor fork 
+[exp04_autoscaling] valid=9 invalid/failed=0 skipped(resume)=0
+make[1]: Leaving directory '/home/ubuntu/w/wasabi-project'
+make[1]: Entering directory '/home/ubuntu/w/wasabi-project'
+taskset -c 6-7 .venv/bin/python experiments/exp05_queuing/run.py --flavor fork 
+[exp05_queuing] valid=66 invalid/failed=0 skipped(resume)=0
+make[1]: Leaving directory '/home/ubuntu/w/wasabi-project'
+make[1]: Entering directory '/home/ubuntu/w/wasabi-project'
+taskset -c 6-7 .venv/bin/python experiments/exp06_overbooking/run.py --flavor fork 
+[exp06_overbooking] valid=99 invalid/failed=0 skipped(resume)=0
+make[1]: Leaving directory '/home/ubuntu/w/wasabi-project'
+make[1]: Entering directory '/home/ubuntu/w/wasabi-project'
+taskset -c 6-7 .venv/bin/python experiments/exp07_isolation/run.py --flavor fork 
+[exp07_isolation] valid=0 invalid/failed=0 skipped(resume)=0
+make[1]: Leaving directory '/home/ubuntu/w/wasabi-project'
+make[1]: Entering directory '/home/ubuntu/w/wasabi-project'
+.venv/bin/python experiments/exp08_correlation/make_traces.py
+uniform      requests=24000 agg_mean=40.0 agg_peak=40 sum_peaks=40 cv=0.000 pearson=nan
+independent  requests=24000 agg_mean=40.0 agg_peak=55 sum_peaks=160 cv=0.292 pearson=-0.004
+correlated   requests=24000 agg_mean=40.0 agg_peak=160 sum_peaks=160 cv=1.342 pearson=0.982
+azure        requests=2625 agg_mean=4.4 agg_peak=23 sum_peaks=60 cv=0.860 pearson=0.001
+taskset -c 6-7 .venv/bin/python experiments/exp08_correlation/run.py --flavor fork 
+[exp08_correlation] valid=12 invalid/failed=0 skipped(resume)=0
+make[1]: Leaving directory '/home/ubuntu/w/wasabi-project'
+=== all-fork pass 2 (resume) Mon Dec  7 03:12:28 UTC 2026
+bash scripts/switch_knative.sh fork
+[2026-12-07T03:12:28+00:00] already fork
+.venv/bin/python scripts/smoke.py
+PASS  cluster_and_flavor  {"flavor": "fork", "images": {"controller": "localhost:5000/knative-fork/controller-f6fdb41c6acbc726e29a3104ff2ef720@sha256:5cd4e0548ad2ede279c776d7af5b3be25a525bdac78f10fa2f71d9af7a00ff1b", "autoscal
+PASS  two_modules_correct  {"n": 2, "errors": ["", ""], "http": [200, 200]}
+PASS  same_pod_serves_both  {"pods": ["7b81e3af-82ea-4bad-b205-ebbb618c8d55"]}
+PASS  pod_qos_burstable  {"qos": "Burstable"}
+PASS  threaded_cgroup_created  {"n_snapshots": 27, "example": [{"path": "/sys/fs/cgroup/kubepods.slice/kubepods-burstable.slice/kubepods-burstable-pod7b81e3af_82ea_4bad_b205_ebbb618c8d55.slice/cri-containerd-cf63d67ceed642298596b17
+PASS  cpu_max_from_header  {"seen": ["25000 100000"]}
+PASS  thread_assigned  {}
+PASS  quota_slows_execution  {"exec_ms_250m": 1324.0, "exec_ms_1000m": 351.0, "ratio": 3.77}
+PASS  wasm_memory_limit_traps  {"statuses": [500, 200], "errors": ["http_500:error while executing at wasm backtrace: 0: 0xcdb9 - memory-eedef96468c67bd1.was", ""], "restarts": [0, 0]}
+PASS  fork_sp_capacity_api  {"before": {"capacity_units": 512, "running_units": 0, "inflight_units": 0, "queue_depth_units": 1024, "unix_ms": 1796613161102}, "after": {"capacity_units": 300, "running_units": 0, "inflight_units":
+PASS  collector_metrics_nonempty  {"samples": 45}
+
+SMOKE fork: PASS — evidence in /home/ubuntu/w/wasabi-project/results/raw/smoke/fork/20261207T031228
+for e in 01 02 03 04 05 06 07 08; do make exp$e ARGS="--flavor fork " || true; done
+make[1]: Entering directory '/home/ubuntu/w/wasabi-project'
+taskset -c 6-7 .venv/bin/python experiments/exp01_cold_start/run.py --flavor fork 
+[exp01_cold_start] valid=0 invalid/failed=0 skipped(resume)=24
+make[1]: Leaving directory '/home/ubuntu/w/wasabi-project'
+make[1]: Entering directory '/home/ubuntu/w/wasabi-project'
+taskset -c 6-7 .venv/bin/python experiments/exp02_memory_density/run.py --flavor fork 
+[exp02_memory_density] valid=0 invalid/failed=0 skipped(resume)=18
+make[1]: Leaving directory '/home/ubuntu/w/wasabi-project'
+make[1]: Entering directory '/home/ubuntu/w/wasabi-project'
+taskset -c 6-7 .venv/bin/python experiments/exp03_throughput/run.py --flavor fork 
+[exp03_throughput] valid=0 invalid/failed=0 skipped(resume)=30
+make[1]: Leaving directory '/home/ubuntu/w/wasabi-project'
+make[1]: Entering directory '/home/ubuntu/w/wasabi-project'
+taskset -c 6-7 .venv/bin/python experiments/exp04_autoscaling/run.py --flavor fork 
+[exp04_autoscaling] valid=0 invalid/failed=0 skipped(resume)=9
+make[1]: Leaving directory '/home/ubuntu/w/wasabi-project'
+make[1]: Entering directory '/home/ubuntu/w/wasabi-project'
+taskset -c 6-7 .venv/bin/python experiments/exp05_queuing/run.py --flavor fork 
+[exp05_queuing] valid=0 invalid/failed=0 skipped(resume)=66
+make[1]: Leaving directory '/home/ubuntu/w/wasabi-project'
+make[1]: Entering directory '/home/ubuntu/w/wasabi-project'
+taskset -c 6-7 .venv/bin/python experiments/exp06_overbooking/run.py --flavor fork 
+[exp06_overbooking] valid=0 invalid/failed=0 skipped(resume)=99
+make[1]: Leaving directory '/home/ubuntu/w/wasabi-project'
+make[1]: Entering directory '/home/ubuntu/w/wasabi-project'
+taskset -c 6-7 .venv/bin/python experiments/exp07_isolation/run.py --flavor fork 
+[exp07_isolation] valid=0 invalid/failed=0 skipped(resume)=0
+make[1]: Leaving directory '/home/ubuntu/w/wasabi-project'
+make[1]: Entering directory '/home/ubuntu/w/wasabi-project'
+.venv/bin/python experiments/exp08_correlation/make_traces.py
+uniform      requests=24000 agg_mean=40.0 agg_peak=40 sum_peaks=40 cv=0.000 pearson=nan
+independent  requests=24000 agg_mean=40.0 agg_peak=55 sum_peaks=160 cv=0.292 pearson=-0.004
+correlated   requests=24000 agg_mean=40.0 agg_peak=160 sum_peaks=160 cv=1.342 pearson=0.982
+azure        requests=2625 agg_mean=4.4 agg_peak=23 sum_peaks=60 cv=0.860 pearson=0.001
+taskset -c 6-7 .venv/bin/python experiments/exp08_correlation/run.py --flavor fork 
+[exp08_correlation] valid=0 invalid/failed=0 skipped(resume)=12
+make[1]: Leaving directory '/home/ubuntu/w/wasabi-project'
+=== scan Mon Dec  7 03:13:18 UTC 2026
+---- per experiment
+exp01_cold_start       runs_hit=0 connerr=0 total_reqs=4096
+exp02_memory_density   runs_hit=0 connerr=0 total_reqs=2223012
+exp03_throughput       runs_hit=0 connerr=0 total_reqs=3096000
+exp04_autoscaling      runs_hit=0 connerr=0 total_reqs=1159200
+exp05_queuing          runs_hit=0 connerr=0 total_reqs=152514
+exp06_overbooking      runs_hit=0 connerr=0 total_reqs=439560
+exp07_isolation        runs_hit=0 connerr=0 total_reqs=122854
+exp08_correlation      runs_hit=0 connerr=0 total_reqs=895500
+=== analyze Mon Dec  7 03:13:43 UTC 2026
+.venv/bin/python scripts/analyze.py
+/home/ubuntu/w/wasabi-project/.venv/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1241: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/home/ubuntu/w/wasabi-project/.venv/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1241: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/home/ubuntu/w/wasabi-project/.venv/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1241: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/home/ubuntu/w/wasabi-project/.venv/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1241: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/home/ubuntu/w/wasabi-project/.venv/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1241: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/home/ubuntu/w/wasabi-project/.venv/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1241: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/home/ubuntu/w/wasabi-project/.venv/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1241: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/home/ubuntu/w/wasabi-project/.venv/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1241: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/home/ubuntu/w/wasabi-project/.venv/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1241: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/home/ubuntu/w/wasabi-project/.venv/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1241: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/home/ubuntu/w/wasabi-project/.venv/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1241: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/home/ubuntu/w/wasabi-project/.venv/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1241: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/home/ubuntu/w/wasabi-project/.venv/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1241: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/home/ubuntu/w/wasabi-project/.venv/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1241: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/home/ubuntu/w/wasabi-project/.venv/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1241: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/home/ubuntu/w/wasabi-project/.venv/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1241: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/home/ubuntu/w/wasabi-project/.venv/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1241: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/home/ubuntu/w/wasabi-project/lib/wasabi_exp/stats.py:28: DtypeWarning: Columns (12) have mixed types. Specify dtype option on import or set low_memory=False.
+  df = pd.read_csv(path, na_values=["NA"], keep_default_na=True)
+/home/ubuntu/w/wasabi-project/lib/wasabi_exp/stats.py:28: DtypeWarning: Columns (12) have mixed types. Specify dtype option on import or set low_memory=False.
+  df = pd.read_csv(path, na_values=["NA"], keep_default_na=True)
+/home/ubuntu/w/wasabi-project/lib/wasabi_exp/stats.py:28: DtypeWarning: Columns (12) have mixed types. Specify dtype option on import or set low_memory=False.
+  df = pd.read_csv(path, na_values=["NA"], keep_default_na=True)
+/home/ubuntu/w/wasabi-project/experiments/exp05_queuing/analyze.py:110: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  extra_ok=not mdf.empty and bool(mdf.get("invariant_running_le_capacity", pd.Series([False])).fillna(True).all()),
+== exp01_cold_start
+== exp02_memory_density
+== exp03_throughput
+== exp04_autoscaling
+== exp05_queuing
+== exp06_overbooking
+== exp07_isolation
+== exp08_correlation
+.venv/bin/python scripts/report.py
+wrote docs/results_summary.md
+allfork2 done Mon Dec  7 03:14:35 UTC 2026

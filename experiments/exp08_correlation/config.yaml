@@ -1,0 +1,37 @@
+# Exp08 — Workload correlation & aggregation (spec §11)
+seed: 808
+repetitions: 3
+sample_interval_s: 1.0
+groups_under_test: [N, W, S, F]
+n_apps: 20
+duration_s: 600
+synthetic:
+  mean_rps_per_app: 2.0        # aggregate mean 40 RPS for every pattern
+  cycle_s: 60
+  burst_s: 10
+  burst_ratio: 10              # high/low within a cycle (mean preserved)
+patterns: [uniform, independent, correlated, azure]
+workload_mix: [{class: light, weight: 3}, {class: cpu_heavy, weight: 1}, {class: mem_heavy, weight: 1}]
+azure:
+  dataset_dir: data/azure2019/extracted
+  day_file: invocations_per_function_md.anon.d01.csv
+  hashapp_list: upstream/wasabi/apps/hashapp_list.csv   # authors' 300 HashApps (paper used first 2 h)
+  start_minute: 0                # first minutes of day 1 (paper: first 2 hours of the trace)
+  window_minutes: 10
+  min_total_invocations: 20
+  scale_rule: "match synthetic aggregate mean (n_apps * mean_rps_per_app)"
+  max_scale: 1.0                 # never upscale beyond the real counts
+bins: {synthetic_s: 1, azure_compare_s: 60}
+request_timeout_s: 30
+slo: {p99_ms: 500, success_rate: 0.99}
+post_monitor_timeout_s: 600
+# autoscaling identical to Exp04 (same quota & group settings) — loaded from exp04 config at run time
+reuse_groups_from: experiments/exp04_autoscaling/config.yaml
+# Memory safety for the mixed workload (decided 2026-12-03 before formal runs; trial S__independent OOM-killed at 2 GiB):
+# Exp04 groups were sized for the light class only. Count-based groups get a HARD per-pod concurrency
+# cc = floor((mem_limit - overhead) / 256 MiB), 256 = largest declared request in the mix, so no group OOMs by
+# construction (same rule as Exp05 S-fair). F keeps memory-based admission (1600 MiB < 2 GiB).
+group_overrides:
+  N: {resources: {mem_limit: "320Mi"}, scaling: {container_concurrency: 1, target: 1}}
+  W: {resources: {mem_limit: "320Mi"}, scaling: {container_concurrency: 1, target: 1}}
+  S: {scaling: {container_concurrency: 7, target: 5}}

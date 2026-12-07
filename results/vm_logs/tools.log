@@ -1,0 +1,201 @@
+[2026-12-03T02:16:35+00:00] + apt-get update
+Hit:1 https://download.docker.com/linux/ubuntu noble InRelease
+Hit:2 https://prod-cdn.packages.k8s.io/repositories/isv:/kubernetes:/core:/stable:/v1.30/deb  InRelease
+Hit:3 http://security.ubuntu.com/ubuntu noble-security InRelease
+Hit:4 http://ap-singapore-1-ad-1.clouds.archive.ubuntu.com/ubuntu noble InRelease
+Hit:5 http://ap-singapore-1-ad-1.clouds.archive.ubuntu.com/ubuntu noble-updates InRelease
+Hit:6 http://ap-singapore-1-ad-1.clouds.archive.ubuntu.com/ubuntu noble-backports InRelease
+Reading package lists...
+[2026-12-03T02:16:37+00:00]   rc=0
+[2026-12-03T02:16:37+00:00] + apt-get install -y ca-certificates curl gnupg jq git make build-essential pkg-config libssl-dev python3 python3-venv python3-pip sysstat linux-tools-common socat conntrack ebtables ethtool ipset xz-utils
+Reading package lists...
+Building dependency tree...
+Reading state information...
+ca-certificates is already the newest version (20261130ubuntu0.24.04.1).
+ca-certificates set to manually installed.
+curl is already the newest version (8.5.0-2ubuntu10.16).
+gnupg is already the newest version (2.4.4-2ubuntu17.6).
+jq is already the newest version (1.7.1-3ubuntu0.24.04.3).
+jq set to manually installed.
+git is already the newest version (1:2.43.0-1ubuntu7.5).
+git set to manually installed.
+make is already the newest version (4.3-4.1build2).
+build-essential is already the newest version (12.10ubuntu1).
+pkg-config is already the newest version (1.8.1-2build1).
+libssl-dev is already the newest version (3.0.13-0ubuntu3.18).
+python3 is already the newest version (3.12.3-0ubuntu2.1).
+python3-venv is already the newest version (3.12.3-0ubuntu2.1).
+python3-pip is already the newest version (24.0+dfsg-1ubuntu1.3).
+sysstat is already the newest version (12.6.1-2).
+linux-tools-common is already the newest version (6.8.0-151.151).
+linux-tools-common set to manually installed.
+socat is already the newest version (1.8.0.0-4ubuntu0.1).
+conntrack is already the newest version (1:1.4.8-1ubuntu1).
+ebtables is already the newest version (2.0.11-6build1).
+ethtool is already the newest version (1:6.7-1build1).
+ipset is already the newest version (7.19-1ubuntu2).
+xz-utils is already the newest version (5.6.1+really5.4.5-1ubuntu0.4).
+0 upgraded, 0 newly installed, 0 to remove and 62 not upgraded.
+[2026-12-03T02:16:37+00:00]   rc=0
+[2026-12-03T02:16:38+00:00] + apt-get update
+Hit:1 https://download.docker.com/linux/ubuntu noble InRelease
+Hit:2 https://prod-cdn.packages.k8s.io/repositories/isv:/kubernetes:/core:/stable:/v1.30/deb  InRelease
+Hit:3 http://security.ubuntu.com/ubuntu noble-security InRelease
+Hit:4 http://ap-singapore-1-ad-1.clouds.archive.ubuntu.com/ubuntu noble InRelease
+Hit:5 http://ap-singapore-1-ad-1.clouds.archive.ubuntu.com/ubuntu noble-updates InRelease
+Hit:6 http://ap-singapore-1-ad-1.clouds.archive.ubuntu.com/ubuntu noble-backports InRelease
+Reading package lists...
+[2026-12-03T02:16:40+00:00]   rc=0
+[2026-12-03T02:16:40+00:00] + apt-get install -y containerd.io=1.7.29-1~ubuntu.24.04~noble docker-ce=5:28.5.2-1~ubuntu.24.04~noble docker-ce-cli=5:28.5.2-1~ubuntu.24.04~noble docker-buildx-plugin kubelet kubeadm kubectl
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following additional packages will be installed:
+  cri-tools docker-ce-rootless-extras docker-compose-plugin kubernetes-cni
+  pigz
+Suggested packages:
+  cgroupfs-mount | cgroup-lite docker-model-plugin
+The following NEW packages will be installed:
+  containerd.io cri-tools docker-buildx-plugin docker-ce docker-ce-cli
+  docker-ce-rootless-extras docker-compose-plugin kubeadm kubectl kubelet
+  kubernetes-cni pigz
+0 upgraded, 12 newly installed, 0 to remove and 62 not upgraded.
+Need to get 199 MB of archives.
+After this operation, 745 MB of additional disk space will be used.
+Get:1 https://download.docker.com/linux/ubuntu noble/stable amd64 containerd.io amd64 1.7.29-1~ubuntu.24.04~noble [31.9 MB]
+Get:2 https://download.docker.com/linux/ubuntu noble/stable amd64 docker-ce-cli amd64 5:28.5.2-1~ubuntu.24.04~noble [16.0 MB]
+Get:4 https://download.docker.com/linux/ubuntu noble/stable amd64 docker-ce amd64 5:28.5.2-1~ubuntu.24.04~noble [19.8 MB]
+Get:3 https://prod-cdn.packages.k8s.io/repositories/isv:/kubernetes:/core:/stable:/v1.30/deb  cri-tools 1.30.1-1.1 [21.3 MB]
+Get:5 https://download.docker.com/linux/ubuntu noble/stable amd64 docker-buildx-plugin amd64 0.39.1-1~ubuntu.24.04~noble [18.0 MB]
+Get:6 https://download.docker.com/linux/ubuntu noble/stable amd64 docker-ce-rootless-extras amd64 5:29.10.1-1~ubuntu.24.04~noble [10.7 MB]
+Get:8 http://ap-singapore-1-ad-1.clouds.archive.ubuntu.com/ubuntu noble/universe amd64 pigz amd64 2.8-1 [65.6 kB]
+Get:9 https://download.docker.com/linux/ubuntu noble/stable amd64 docker-compose-plugin amd64 5.8.1-1~ubuntu.24.04~noble [8497 kB]
+Get:7 https://prod-cdn.packages.k8s.io/repositories/isv:/kubernetes:/core:/stable:/v1.30/deb  kubeadm 1.30.14-1.1 [10.5 MB]
+Get:10 https://prod-cdn.packages.k8s.io/repositories/isv:/kubernetes:/core:/stable:/v1.30/deb  kubectl 1.30.14-1.1 [10.9 MB]
+Get:11 https://prod-cdn.packages.k8s.io/repositories/isv:/kubernetes:/core:/stable:/v1.30/deb  kubernetes-cni 1.4.0-1.1 [32.9 MB]
+Get:12 https://prod-cdn.packages.k8s.io/repositories/isv:/kubernetes:/core:/stable:/v1.30/deb  kubelet 1.30.14-1.1 [18.2 MB]
+Fetched 199 MB in 2s (111 MB/s)
+Selecting previously unselected package containerd.io.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 116068 files and directories currently installed.)
+Preparing to unpack .../00-containerd.io_1.7.29-1~ubuntu.24.04~noble_amd64.deb ...
+Unpacking containerd.io (1.7.29-1~ubuntu.24.04~noble) ...
+Selecting previously unselected package docker-ce-cli.
+Preparing to unpack .../01-docker-ce-cli_5%3a28.5.2-1~ubuntu.24.04~noble_amd64.deb ...
+Unpacking docker-ce-cli (5:28.5.2-1~ubuntu.24.04~noble) ...
+Selecting previously unselected package docker-ce.
+Preparing to unpack .../02-docker-ce_5%3a28.5.2-1~ubuntu.24.04~noble_amd64.deb ...
+Unpacking docker-ce (5:28.5.2-1~ubuntu.24.04~noble) ...
+Selecting previously unselected package pigz.
+Preparing to unpack .../03-pigz_2.8-1_amd64.deb ...
+Unpacking pigz (2.8-1) ...
+Selecting previously unselected package cri-tools.
+Preparing to unpack .../04-cri-tools_1.30.1-1.1_amd64.deb ...
+Unpacking cri-tools (1.30.1-1.1) ...
+Selecting previously unselected package docker-buildx-plugin.
+Preparing to unpack .../05-docker-buildx-plugin_0.39.1-1~ubuntu.24.04~noble_amd64.deb ...
+Unpacking docker-buildx-plugin (0.39.1-1~ubuntu.24.04~noble) ...
+Selecting previously unselected package docker-ce-rootless-extras.
+Preparing to unpack .../06-docker-ce-rootless-extras_5%3a29.10.1-1~ubuntu.24.04~noble_amd64.deb ...
+Unpacking docker-ce-rootless-extras (5:29.10.1-1~ubuntu.24.04~noble) ...
+Selecting previously unselected package docker-compose-plugin.
+Preparing to unpack .../07-docker-compose-plugin_5.8.1-1~ubuntu.24.04~noble_amd64.deb ...
+Unpacking docker-compose-plugin (5.8.1-1~ubuntu.24.04~noble) ...
+Selecting previously unselected package kubeadm.
+Preparing to unpack .../08-kubeadm_1.30.14-1.1_amd64.deb ...
+Unpacking kubeadm (1.30.14-1.1) ...
+Selecting previously unselected package kubectl.
+Preparing to unpack .../09-kubectl_1.30.14-1.1_amd64.deb ...
+Unpacking kubectl (1.30.14-1.1) ...
+Selecting previously unselected package kubernetes-cni.
+Preparing to unpack .../10-kubernetes-cni_1.4.0-1.1_amd64.deb ...
+Unpacking kubernetes-cni (1.4.0-1.1) ...
+Selecting previously unselected package kubelet.
+Preparing to unpack .../11-kubelet_1.30.14-1.1_amd64.deb ...
+Unpacking kubelet (1.30.14-1.1) ...
+Setting up docker-buildx-plugin (0.39.1-1~ubuntu.24.04~noble) ...
+Setting up kubectl (1.30.14-1.1) ...
+Setting up containerd.io (1.7.29-1~ubuntu.24.04~noble) ...
+Created symlink /etc/systemd/system/multi-user.target.wants/containerd.service → /usr/lib/systemd/system/containerd.service.
+Setting up docker-compose-plugin (5.8.1-1~ubuntu.24.04~noble) ...
+Setting up docker-ce-cli (5:28.5.2-1~ubuntu.24.04~noble) ...
+Setting up pigz (2.8-1) ...
+Setting up cri-tools (1.30.1-1.1) ...
+Setting up docker-ce-rootless-extras (5:29.10.1-1~ubuntu.24.04~noble) ...
+Setting up kubernetes-cni (1.4.0-1.1) ...
+Setting up kubeadm (1.30.14-1.1) ...
+Setting up docker-ce (5:28.5.2-1~ubuntu.24.04~noble) ...
+Created symlink /etc/systemd/system/multi-user.target.wants/docker.service → /usr/lib/systemd/system/docker.service.
+Created symlink /etc/systemd/system/sockets.target.wants/docker.socket → /usr/lib/systemd/system/docker.socket.
+Setting up kubelet (1.30.14-1.1) ...
+Processing triggers for man-db (2.12.0-4build2) ...
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ /etc/needrestart/restart.d/dbus.service
+ systemctl restart getty@tty1.service
+ systemctl restart serial-getty@ttyS0.service
+ systemctl restart systemd-logind.service
+ systemctl restart unattended-upgrades.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+[2026-12-03T02:17:02+00:00]   rc=0
+[2026-12-03T02:17:02+00:00] + apt-mark hold containerd.io docker-ce docker-ce-cli kubelet kubeadm kubectl
+containerd.io set on hold.
+docker-ce set on hold.
+docker-ce-cli set on hold.
+kubelet set on hold.
+kubeadm set on hold.
+kubectl set on hold.
+[2026-12-03T02:17:02+00:00]   rc=0
+info: downloading installer
+info: profile set to minimal
+info: default host tuple is x86_64-unknown-linux-gnu
+info: skipping toolchain installation
+
+
+Rust is installed now. Great!
+
+To get started you may need to restart your current shell.
+This would reload your PATH environment variable to include
+Cargo's bin directory ($HOME/.cargo/bin).
+
+To configure your current shell, you need to source the
+corresponding env file under $HOME/.cargo.
+
+Consider running the right command for your shell (note the leading DOT):
+. "$HOME/.cargo/env" # For sh/ash/dash/pdksh/bash
+cargo:rerun-if-env-changed=CC_x86_64-unknown-linux-gnu
+CC_x86_64-unknown-linux-gnu = None
+cargo:rerun-if-env-changed=CC_x86_64_unknown_linux_gnu
+CC_x86_64_unknown_linux_gnu = None
+cargo:rerun-if-env-changed=HOST_CC
+HOST_CC = None
+cargo:rerun-if-env-changed=CC
+CC = None
+cargo:rerun-if-env-changed=CC_ENABLE_DEBUG_OUTPUT
+cargo:rerun-if-env-changed=CPATH
+cargo:rerun-if-env-changed=C_INCLUDE_PATH
+cargo:rerun-if-env-changed=CPLUS_INCLUDE_PATH
+cargo:rerun-if-env-changed=OBJC_INCLUDE_PATH
+cargo:rerun-if-env-changed=OBJCPLUS_INCLUDE_PATH
+cargo:rerun-if-env-changed=COMPILER_PATH
+cargo:rerun-if-env-changed=SOURCE_DATE_EPOCH
+cargo:rerun-if-env-changed=GCC_EXEC_PREFIX
+cargo:rerun-if-env-changed=CRATE_CC_NO_DEFAULTS
+CRATE_CC_NO_DEFAULTS = None
+cargo:rerun-if-env-changed=CFLAGS
+CFLAGS = None
+cargo:rerun-if-env-changed=HOST_CFLAGS
+HOST_CFLAGS = None
+cargo:rerun-if-env-changed=CFLAGS_x86_64_unknown_linux_gnu
+CFLAGS_x86_64_unknown_linux_gnu = None
+cargo:rerun-if-env-changed=CFLAGS_x86_64-unknown-linux-gnu
+CFLAGS_x86_64-unknown-linux-gnu = None
+[2026-12-03T02:17:27+00:00] tools installed: go version go1.22.8 linux/amd64 | ko 0.15.4 | k6 v0.54.0 (commit/baba871c8a, go1.23.1, linux/amd64) | wasmtime-cli 24.0.0 | containerd 1.7.29-1~ubuntu.24.04~noble | v1.30.14

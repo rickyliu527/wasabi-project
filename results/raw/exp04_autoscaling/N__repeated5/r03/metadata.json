@@ -1,0 +1,330 @@
+{
+  "experiment": "exp04_autoscaling",
+  "case": "N__repeated5",
+  "run_id": "r03",
+  "start": "2026-12-04T11:11:03.581+00:00",
+  "end": "2026-12-04T11:27:53.496+00:00",
+  "seed": 404,
+  "config_hash": "17a14634ebbe093f",
+  "git": {
+    "wasabi": "20130855e729179aafe2668667081c20b3b96802",
+    "wasmbox": "153a705340752c72a4495d6c569337efa7b384cc",
+    "fork": "3b9d00f56ec6451034fb0d85731ece0869cfedcc",
+    "project": "HEAD"
+  },
+  "validity": "valid",
+  "invalid_reason": null,
+  "case_params": {
+    "id": "N__repeated5",
+    "group": "N",
+    "pattern": "simultaneous",
+    "cycles": 5,
+    "flavor": "stock"
+  },
+  "cluster": {
+    "context": "kubernetes-admin@wasabi",
+    "namespace": "wasabi-exp",
+    "knative_flavor": "stock",
+    "knative_images": {
+      "controller": "gcr.io/knative-releases/knative.dev/serving/cmd/controller@sha256:b2134eada0ef0105acb0d824f5a1803d25f0ec6079cb0dd2c2ad2296b4697d89",
+      "autoscaler": "gcr.io/knative-releases/knative.dev/serving/cmd/autoscaler@sha256:2c6f0796b2f5c387079a4476c1bf04faae452dccb56157a43cb2a8791559fff6",
+      "activator": "gcr.io/knative-releases/knative.dev/serving/cmd/activator@sha256:ee130d9e7e217b4cb4d844881491688e20f3a91a0e4de750eb663ec5db30a162",
+      "webhook": "gcr.io/knative-releases/knative.dev/serving/cmd/webhook@sha256:d138fd82b127b11216c46b8afc83d6bf97d63b9828894255211c4d6afd5a0a93",
+      "queue-proxy": "gcr.io/knative-releases/knative.dev/serving/cmd/queue@sha256:56142833a9f87213e055045f0ea59c3f00f024d095c052f7669f7b9d77c55e54"
+    },
+    "node": "wasabi-exp-vm",
+    "node_info": {
+      "architecture": "amd64",
+      "bootID": "26ebb0a5-4cec-4b96-b33d-f9588262ab15",
+      "containerRuntimeVersion": "containerd://1.7.29",
+      "kernelVersion": "7.0.0-1013-oracle",
+      "kubeProxyVersion": "v1.30.14",
+      "kubeletVersion": "v1.30.14",
+      "machineID": "6b78636625d5425f981998fba47d7e85",
+      "operatingSystem": "linux",
+      "osImage": "Ubuntu 24.04.5 LTS",
+      "systemUUID": "6b786366-25d5-425f-9819-98fba47d7e85"
+    },
+    "node_capacity": {
+      "cpu": "8",
+      "ephemeral-storage": "100476656Ki",
+      "hugepages-1Gi": "0",
+      "hugepages-2Mi": "0",
+      "memory": "32855680Ki",
+      "pods": "400"
+    },
+    "node_allocatable": {
+      "cpu": "6",
+      "ephemeral-storage": "100476656Ki",
+      "hugepages-1Gi": "0",
+      "hugepages-2Mi": "0",
+      "memory": "31807104Ki",
+      "pods": "400"
+    }
+  },
+  "module_sha256": {},
+  "services": [
+    "n-app000",
+    "n-app001",
+    "n-app002",
+    "n-app003",
+    "n-app004",
+    "n-app005",
+    "n-app006",
+    "n-app007",
+    "n-app008",
+    "n-app009",
+    "n-app010",
+    "n-app011",
+    "n-app012",
+    "n-app013",
+    "n-app014",
+    "n-app015",
+    "n-app016",
+    "n-app017",
+    "n-app018",
+    "n-app019"
+  ],
+  "group_spec": {
+    "group": "N",
+    "apps": [
+      {
+        "app_id": "app000",
+        "kind": "prime"
+      },
+      {
+        "app_id": "app001",
+        "kind": "prime"
+      },
+      {
+        "app_id": "app002",
+        "kind": "prime"
+      },
+      {
+        "app_id": "app003",
+        "kind": "prime"
+      },
+      {
+        "app_id": "app004",
+        "kind": "prime"
+      },
+      {
+        "app_id": "app005",
+        "kind": "prime"
+      },
+      {
+        "app_id": "app006",
+        "kind": "prime"
+      },
+      {
+        "app_id": "app007",
+        "kind": "prime"
+      },
+      {
+        "app_id": "app008",
+        "kind": "prime"
+      },
+      {
+        "app_id": "app009",
+        "kind": "prime"
+      },
+      {
+        "app_id": "app010",
+        "kind": "prime"
+      },
+      {
+        "app_id": "app011",
+        "kind": "prime"
+      },
+      {
+        "app_id": "app012",
+        "kind": "prime"
+      },
+      {
+        "app_id": "app013",
+        "kind": "prime"
+      },
+      {
+        "app_id": "app014",
+        "kind": "prime"
+      },
+      {
+        "app_id": "app015",
+        "kind": "prime"
+      },
+      {
+        "app_id": "app016",
+        "kind": "prime"
+      },
+      {
+        "app_id": "app017",
+        "kind": "prime"
+      },
+      {
+        "app_id": "app018",
+        "kind": "prime"
+      },
+      {
+        "app_id": "app019",
+        "kind": "prime"
+      }
+    ],
+    "resources": {
+      "cpu_request": "100m",
+      "cpu_limit": "400m",
+      "mem_request": "128Mi",
+      "mem_limit": "256Mi"
+    },
+    "scaling": {
+      "min_scale": 0,
+      "max_scale": 10,
+      "initial_scale": 0,
+      "metric": "concurrency",
+      "target": 5,
+      "target_utilization": null,
+      "container_concurrency": 0,
+      "window": "60s",
+      "panic_window_pct": 10.0,
+      "panic_threshold_pct": 200.0,
+      "retention": "0s",
+      "target_burst_capacity": null
+    },
+    "superpod": null,
+    "wasmbox": {
+      "honor_resource_headers": true,
+      "per_request_cgroup": true,
+      "eager_free": true,
+      "log_level": "info",
+      "reporting_period_ms": 50,
+      "metrics_window": 5,
+      "memory_limit_mb": 650000
+    },
+    "run_label": "r03",
+    "extra_annotations": {
+      "queue.sidecar.serving.knative.dev/cpu-resource-request": "25m",
+      "queue.sidecar.serving.knative.dev/cpu-resource-limit": "100m",
+      "queue.sidecar.serving.knative.dev/memory-resource-request": "32Mi",
+      "queue.sidecar.serving.knative.dev/memory-resource-limit": "64Mi"
+    },
+    "shared_name": null
+  },
+  "routing": {
+    "app000": {
+      "service": "n-app000",
+      "path": "/app000",
+      "host": "n-app000.wasabi-exp.wasabi.local"
+    },
+    "app001": {
+      "service": "n-app001",
+      "path": "/app001",
+      "host": "n-app001.wasabi-exp.wasabi.local"
+    },
+    "app002": {
+      "service": "n-app002",
+      "path": "/app002",
+      "host": "n-app002.wasabi-exp.wasabi.local"
+    },
+    "app003": {
+      "service": "n-app003",
+      "path": "/app003",
+      "host": "n-app003.wasabi-exp.wasabi.local"
+    },
+    "app004": {
+      "service": "n-app004",
+      "path": "/app004",
+      "host": "n-app004.wasabi-exp.wasabi.local"
+    },
+    "app005": {
+      "service": "n-app005",
+      "path": "/app005",
+      "host": "n-app005.wasabi-exp.wasabi.local"
+    },
+    "app006": {
+      "service": "n-app006",
+      "path": "/app006",
+      "host": "n-app006.wasabi-exp.wasabi.local"
+    },
+    "app007": {
+      "service": "n-app007",
+      "path": "/app007",
+      "host": "n-app007.wasabi-exp.wasabi.local"
+    },
+    "app008": {
+      "service": "n-app008",
+      "path": "/app008",
+      "host": "n-app008.wasabi-exp.wasabi.local"
+    },
+    "app009": {
+      "service": "n-app009",
+      "path": "/app009",
+      "host": "n-app009.wasabi-exp.wasabi.local"
+    },
+    "app010": {
+      "service": "n-app010",
+      "path": "/app010",
+      "host": "n-app010.wasabi-exp.wasabi.local"
+    },
+    "app011": {
+      "service": "n-app011",
+      "path": "/app011",
+      "host": "n-app011.wasabi-exp.wasabi.local"
+    },
+    "app012": {
+      "service": "n-app012",
+      "path": "/app012",
+      "host": "n-app012.wasabi-exp.wasabi.local"
+    },
+    "app013": {
+      "service": "n-app013",
+      "path": "/app013",
+      "host": "n-app013.wasabi-exp.wasabi.local"
+    },
+    "app014": {
+      "service": "n-app014",
+      "path": "/app014",
+      "host": "n-app014.wasabi-exp.wasabi.local"
+    },
+    "app015": {
+      "service": "n-app015",
+      "path": "/app015",
+      "host": "n-app015.wasabi-exp.wasabi.local"
+    },
+    "app016": {
+      "service": "n-app016",
+      "path": "/app016",
+      "host": "n-app016.wasabi-exp.wasabi.local"
+    },
+    "app017": {
+      "service": "n-app017",
+      "path": "/app017",
+      "host": "n-app017.wasabi-exp.wasabi.local"
+    },
+    "app018": {
+      "service": "n-app018",
+      "path": "/app018",
+      "host": "n-app018.wasabi-exp.wasabi.local"
+    },
+    "app019": {
+      "service": "n-app019",
+      "path": "/app019",
+      "host": "n-app019.wasabi-exp.wasabi.local"
+    }
+  },
+  "zero_replicas_confirmed_unix": 1796382677.0006754,
+  "result": {
+    "loadgen": {
+      "t0_unix": 1796382677.5387504,
+      "offered": 69000,
+      "sent": 69000,
+      "dropped": 0,
+      "completed": 69000,
+      "failed_transport_or_timeout": 0,
+      "http_errors": 0,
+      "correct": 69000,
+      "conservation_ok": true,
+      "max_send_lag_ms": 101.036
+    },
+    "censored_scale_to_zero": 0
+  },
+  "collector_samples": 1010
+}

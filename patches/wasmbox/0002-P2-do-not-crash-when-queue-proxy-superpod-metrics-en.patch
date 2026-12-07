@@ -1,0 +1,30 @@
+From b89dade82c0e8f6b258520ab2ef79bb1b82bdea2 Mon Sep 17 00:00:00 2001
+From: wasabi-repro <repro@localhost>
+Date: Thu, 3 Dec 2026 02:03:48 +0800
+Subject: [PATCH 2/3] P2: do not crash when queue-proxy superpod metrics
+ endpoint is absent
+
+---
+ internal/metrics_reporter/metrics_reporter.go | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/internal/metrics_reporter/metrics_reporter.go b/internal/metrics_reporter/metrics_reporter.go
+index c06bca8..0937c21 100644
+--- a/internal/metrics_reporter/metrics_reporter.go
++++ b/internal/metrics_reporter/metrics_reporter.go
+@@ -40,6 +40,12 @@ func (mr *MetricsReporter) Run() {
+ 	if err != nil {
+ 		slog.Error("Failed to connect to Queue Proxy", "address", addr, "reason", err)
+ 	}
++	// [wasabi-repro P2] Stock Knative queue-proxy has no superpod metrics
++	// server; upstream dereferenced a nil conn here and crashed the process.
++	if conn == nil {
++		slog.Warn("Superpod metrics reporting disabled (no queue-proxy metrics endpoint)")
++		return
++	}
+ 	defer conn.Close()
+ 
+ 	reportTicker := time.NewTicker(time.Duration(mr.Config.ReportingPeriodMS) * time.Millisecond)
+-- 
+2.42.0.windows.2
+

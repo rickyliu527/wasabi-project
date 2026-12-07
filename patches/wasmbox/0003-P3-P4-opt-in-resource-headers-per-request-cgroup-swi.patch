@@ -1,0 +1,194 @@
+From c322ceff78cbd3e35da4c24610b034aece5be611 Mon Sep 17 00:00:00 2001
+From: wasabi-repro <repro@localhost>
+Date: Thu, 3 Dec 2026 02:04:22 +0800
+Subject: [PATCH 3/3] P3+P4: opt-in resource headers, per-request cgroup
+ switch, arg-order fix, timing headers
+
+---
+ internal/config/config.go      |  6 +++
+ internal/http_server/server.go | 74 ++++++++++++++++++++++++++--------
+ 2 files changed, 64 insertions(+), 16 deletions(-)
+
+diff --git a/internal/config/config.go b/internal/config/config.go
+index c785dac..cc50870 100644
+--- a/internal/config/config.go
++++ b/internal/config/config.go
+@@ -16,6 +16,12 @@ type WebServerConfig struct {
+ 	MemoryLimit                  float64 `env-required:"true" env:"MEMORY_LIMIT"`
+ 	EnableMemPreAllocation       bool    `env-required:"false" env:"ENABLE_MEM_PRE_ALLOCATION"`
+ 	MemPreAllocationRatio        float64 `env-required:"false" env:"MEM_PRE_ALLOCATION_RATIO"`
++	// [wasabi-repro P3] opt-in: use cpu_quota (millicores) / Memory-Request (MiB) headers
++	// instead of the hard-coded 1000/1000. Default false == upstream behaviour.
++	HonorResourceHeaders bool `env:"HONOR_RESOURCE_HEADERS" env-default:"false"`
++	// [wasabi-repro P3] opt-out of per-request threaded cgroups (Exp07 scenario II).
++	// Default true == upstream behaviour.
++	PerRequestCgroup bool `env:"PER_REQUEST_CGROUP" env-default:"true"`
+ }
+ 
+ type HealthCheckConfig struct {
+diff --git a/internal/http_server/server.go b/internal/http_server/server.go
+index a00c868..ca9c1f6 100644
+--- a/internal/http_server/server.go
++++ b/internal/http_server/server.go
+@@ -35,10 +35,16 @@ const (
+ )
+ 
+ type WasmThreadResult struct {
+-	Output string
+-	Err    error
++	Output  string
++	Err     error
++	Timings map[string]string // [wasabi-repro P4]
+ }
+ 
++// [wasabi-repro P4] process start time, used to separate Pod cold start from module cold start.
++var processStart = time.Now()
++
++func usSince(t time.Time) string { return strconv.FormatInt(time.Since(t).Microseconds(), 10) }
++
+ type WebServer struct {
+ 	Config               *config.WebServerConfig
+ 	ReadyWEXs            map[string][]string
+@@ -93,6 +99,7 @@ func (ws *WebServer) HandlePost(w http.ResponseWriter, req *http.Request) {
+ 
+ func (ws *WebServer) HandleRequest(w http.ResponseWriter, req *http.Request, wasmParam string) {
+ 	start := time.Now()
++	recvUnixUs := strconv.FormatInt(start.UnixMicro(), 10) // [wasabi-repro P4]
+ 	runtime.LockOSThread()
+ 	slog.Debug("Locked OS thread", "time", time.Since(start))
+ 
+@@ -115,10 +122,29 @@ func (ws *WebServer) HandleRequest(w http.ResponseWriter, req *http.Request, was
+ 		// return
+ 	}
+ 
++	// [wasabi-repro P3] honour per-request resource headers when enabled.
++	if ws.Config.HonorResourceHeaders && ws.IsValidRequest(req.Header) {
++		if q, err := strconv.Atoi(strings.TrimSpace(req.Header.Get("cpu_quota"))); err == nil && q > 0 {
++			cpuLimit = strconv.Itoa(q)
++		}
++		if m, err := strconv.ParseFloat(strings.TrimSpace(req.Header.Get("Memory-Request")), 64); err == nil && m > 0 {
++			memLimit = strconv.Itoa(int(math.Ceil(m)))
++		}
++	}
++
+ 	var finalWasmOutput string
+ 	var finalStatus int
+ 
+-	wasmOutput, timesData, err := ws.HandleThreadExecution(handlerID, requestID, wasmFile, cpuLimit, memLimit, wasmParam)
++	// [wasabi-repro P3] upstream passed (cpuLimit, memLimit) into parameters named
++	// (memLimit, cpuLimit); harmless while both were "1000". Fixed order:
++	wasmOutput, timesData, err := ws.HandleThreadExecution(handlerID, requestID, wasmFile, memLimit, cpuLimit, wasmParam)
++	timesData["Wasmbox-Recv-Unix-Us"] = recvUnixUs
++	timesData["Wasmbox-Process-Start-Unix-Us"] = strconv.FormatInt(processStart.UnixMicro(), 10)
++	timesData["Wasmbox-Cpu-Quota-Mc"] = cpuLimit
++	timesData["Wasmbox-Mem-Limit-Mib"] = memLimit
++	if err != nil {
++		timesData["Wasmbox-Error"] = strings.Join(strings.Fields(err.Error()), " ")
++	}
+ 
+ 	if err != nil {
+ 		slog.Error("Failed to run WASM thread", "reason", err)
+@@ -145,15 +171,18 @@ func (ws *WebServer) IsValidRequest(headers http.Header) bool {
+ }
+ 
+ func (ws *WebServer) HandleThreadExecution(handlerID, requestID, wasmFile, memLimit, cpuLimit, wasmModuleParam string) (string, map[string]string, error) {
+-	// Acquire a cgorup with according cpu/memory resource limits
+-	beforeCgroupCreateTime := time.Now()
+-	ws.CgroupManager.Acquire(requestID, cpuLimit, memLimit)
+-	cgroupCreationTime := time.Since(beforeCgroupCreateTime)
++	var cgroupCreationTime, cgroupAssignTime time.Duration
++	if ws.Config.PerRequestCgroup { // [wasabi-repro P3]
++		// Acquire a cgorup with according cpu/memory resource limits
++		beforeCgroupCreateTime := time.Now()
++		ws.CgroupManager.Acquire(requestID, cpuLimit, memLimit)
++		cgroupCreationTime = time.Since(beforeCgroupCreateTime)
+ 
+-	// Assign a cgorup with according cpu/memory resource limits
+-	beforeCgroupAssignTime := time.Now()
+-	ws.CgroupManager.Assign(requestID, handlerID)
+-	cgroupAssignTime := time.Since(beforeCgroupAssignTime)
++		// Assign a cgorup with according cpu/memory resource limits
++		beforeCgroupAssignTime := time.Now()
++		ws.CgroupManager.Assign(requestID, handlerID)
++		cgroupAssignTime = time.Since(beforeCgroupAssignTime)
++	}
+ 
+ 	// Run WASM thread
+ 	beforeExecutionTime := time.Now()
+@@ -161,7 +190,9 @@ func (ws *WebServer) HandleThreadExecution(handlerID, requestID, wasmFile, memLi
+ 	executionTime := time.Since(beforeExecutionTime)
+ 
+ 	// Delete the cgroup after the execution
+-	ws.CgroupManager.Release(requestID)
++	if ws.Config.PerRequestCgroup {
++		ws.CgroupManager.Release(requestID)
++	}
+ 
+ 	timesData := map[string]string{
+ 		"Cgroup-Creation-Time": strconv.FormatInt(cgroupCreationTime.Milliseconds(), 10),
+@@ -169,6 +200,10 @@ func (ws *WebServer) HandleThreadExecution(handlerID, requestID, wasmFile, memLi
+ 		"Execution-Time":       strconv.FormatInt(executionTime.Milliseconds(), 10),
+ 		"Num-Current-Requests": strconv.Itoa(int(ws.CurrentRequests)),
+ 		"Pod":                  ws.CgroupManager.Config.PodUID,
++		"Wasmbox-Per-Request-Cgroup": strconv.FormatBool(ws.Config.PerRequestCgroup),
++	}
++	for k, v := range wasmThreadOutput.Timings { // [wasabi-repro P4]
++		timesData[k] = v
+ 	}
+ 
+ 	if wasmThreadOutput.Err != nil {
+@@ -227,14 +262,18 @@ func (ws *WebServer) RunWasmtime(handlerID, requestID, wasmFile string, wasmModu
+ 
+ 	defer stdin.Close()
+ 
++	timings := map[string]string{} // [wasabi-repro P4]
++	beforeEngine := time.Now()
+ 	engine := wasmtime.NewEngine()
++	timings["Wasmbox-Engine-Us"] = usSince(beforeEngine)
+ 
+ 	slog.Debug("Loaded engine", "handler_id", strconv.Itoa(syscall.Gettid()), "memory_limit", maxMemory)
+ 
+ 	beforeModuleCreation := time.Now()
+ 	module, err := wasmtime.NewModuleDeserializeFile(engine, filepath.Join("functions", wasmFile))
++	timings["Wasmbox-Module-Load-Us"] = usSince(beforeModuleCreation)
+ 	if err != nil {
+-		return WasmThreadResult{Output: "", Err: err}
++		return WasmThreadResult{Output: "", Err: err, Timings: timings}
+ 	}
+ 	slog.Debug("Created module", "handler_id", strconv.Itoa(syscall.Gettid()), "memory_limit", maxMemory, "time", time.Since(beforeModuleCreation))
+ 
+@@ -254,17 +293,20 @@ func (ws *WebServer) RunWasmtime(handlerID, requestID, wasmFile string, wasmModu
+ 	// Limit the WASM thread's linear memory usage (in bytes)
+ 	store.Limiter(getMemoryInBytes(maxMemory), -1, 1, -1, 1)
+ 	slog.Debug("Limited memory", "handler_id", strconv.Itoa(syscall.Gettid()), "memory_limit", maxMemory)
++	beforeInstantiate := time.Now()
+ 	instance, err := linker.Instantiate(store, module)
++	timings["Wasmbox-Instantiate-Us"] = usSince(beforeInstantiate)
+ 	if err != nil {
+-		return WasmThreadResult{Output: "", Err: err}
++		return WasmThreadResult{Output: "", Err: err, Timings: timings}
+ 	}
+ 
+ 	// Run the function
+ 	beforeCall := time.Now()
+ 	nom := instance.GetFunc(store, "_start")
+ 	_, err = nom.Call(store)
++	timings["Wasmbox-Call-Us"] = usSince(beforeCall)
+ 	if err != nil {
+-		return WasmThreadResult{Output: "", Err: err}
++		return WasmThreadResult{Output: "", Err: err, Timings: timings}
+ 	}
+ 
+ 	slog.Debug("Waiting for output", "handler_id", strconv.Itoa(syscall.Gettid()), "memory_limit", maxMemory, "time", time.Since(beforeCall))
+@@ -277,7 +319,7 @@ func (ws *WebServer) RunWasmtime(handlerID, requestID, wasmFile string, wasmModu
+ 
+ 	slog.Debug("Executed WASM function", "handler_id", strconv.Itoa(syscall.Gettid()), "memory_limit", maxMemory)
+ 
+-	return WasmThreadResult{Output: string(out) + "\n", Err: nil}
++	return WasmThreadResult{Output: string(out) + "\n", Err: nil, Timings: timings}
+ }
+ 
+ func (ws *WebServer) RunWasmedge(handlerID, requestID, wasmFile string, wasmModuleParam string, maxMemory string) WasmThreadResult {
+-- 
+2.42.0.windows.2
+

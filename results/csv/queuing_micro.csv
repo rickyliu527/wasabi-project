@@ -1,0 +1,16 @@
+case,run_id,family,group,max_running_units,capacity_units,queue_depth_units,invariant_running_le_capacity,expected_rejections,status_counts,cpu_gate_threshold,probe_p50,probe_p99,probe_queue_p50,probe_queue_p99,big_queue_ms,small_queue_p50,small_admitted_before_big,n_small
+micro_admission__F,r01,micro_admission,F,768.0,768.0,1536.0,True,6.0,"{""200"": 6, ""503"": 6}",NA,NA,NA,NA,NA,NA,NA,NA,NA
+micro_admission__F,r02,micro_admission,F,768.0,768.0,1536.0,True,6.0,"{""200"": 6, ""503"": 6}",NA,NA,NA,NA,NA,NA,NA,NA,NA
+micro_admission__F,r03,micro_admission,F,768.0,768.0,1536.0,True,6.0,"{""200"": 6, ""503"": 6}",NA,NA,NA,NA,NA,NA,NA,NA,NA
+micro_cpugate__F,r01,micro_cpugate,F,NA,NA,NA,NA,NA,"{""200"": 150}",3.0,2442.931,5879.728770000001,2438.396484375,5875.382172851562,NA,NA,NA,NA
+micro_cpugate__F,r02,micro_cpugate,F,NA,NA,NA,NA,NA,"{""200"": 150}",3.0,2419.1755000000003,5980.105989999999,2414.7659912109375,5975.331923828125,NA,NA,NA,NA
+micro_cpugate__F,r03,micro_cpugate,F,NA,NA,NA,NA,NA,"{""200"": 150}",3.0,2334.232,5899.0437999999995,2329.883544921875,5894.631662597656,NA,NA,NA,NA
+micro_cpugate__F-abl,r01,micro_cpugate,F-abl,NA,NA,NA,NA,NA,"{""200"": 150}",10000.0,49.739000000000004,57.76996,0.97607421875,4.0260571289062215,NA,NA,NA,NA
+micro_cpugate__F-abl,r02,micro_cpugate,F-abl,NA,NA,NA,NA,NA,"{""200"": 150}",10000.0,13.721,28.85274999999999,0.982666015625,2.593542480468737,NA,NA,NA,NA
+micro_cpugate__F-abl,r03,micro_cpugate,F-abl,NA,NA,NA,NA,NA,"{""200"": 150}",10000.0,47.947,62.494619999999976,0.948486328125,2.201943359374991,NA,NA,NA,NA
+micro_hol__F,r01,micro_hol,F,NA,NA,NA,NA,NA,"{""200"": 23}",NA,NA,NA,NA,NA,1.764892578125,662.750244140625,0.0,20.0
+micro_hol__F,r02,micro_hol,F,NA,NA,NA,NA,NA,"{""200"": 23}",NA,NA,NA,NA,NA,1.4423828125,643.1661376953125,0.0,20.0
+micro_hol__F,r03,micro_hol,F,NA,NA,NA,NA,NA,"{""200"": 23}",NA,NA,NA,NA,NA,1.51513671875,647.499267578125,0.0,20.0
+micro_hol__S,r01,micro_hol,S,NA,NA,NA,NA,NA,"{""200"": 23}",NA,NA,NA,NA,NA,1.853759765625,692.2337646484375,0.0,20.0
+micro_hol__S,r02,micro_hol,S,NA,NA,NA,NA,NA,"{""200"": 23}",NA,NA,NA,NA,NA,1.783447265625,658.1234130859375,0.0,20.0
+micro_hol__S,r03,micro_hol,S,NA,NA,NA,NA,NA,"{""200"": 23}",NA,NA,NA,NA,NA,2.05859375,691.7850341796875,0.0,20.0

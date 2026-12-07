@@ -1,0 +1,338 @@
+{
+  "experiment": "exp08_correlation",
+  "case": "F__azure",
+  "run_id": "r01",
+  "start": "2026-12-07T01:02:29.611+00:00",
+  "end": "2026-12-07T01:14:18.173+00:00",
+  "seed": 808,
+  "config_hash": "90a661a706a44f0c",
+  "git": {
+    "wasabi": "20130855e729179aafe2668667081c20b3b96802",
+    "wasmbox": "153a705340752c72a4495d6c569337efa7b384cc",
+    "fork": "3b9d00f56ec6451034fb0d85731ece0869cfedcc",
+    "project": "HEAD"
+  },
+  "validity": "valid",
+  "invalid_reason": null,
+  "case_params": {
+    "id": "F__azure",
+    "group": "F",
+    "pattern": "azure",
+    "flavor": "fork"
+  },
+  "cluster": {
+    "context": "kubernetes-admin@wasabi",
+    "namespace": "wasabi-exp",
+    "knative_flavor": "fork",
+    "knative_images": {
+      "controller": "localhost:5000/knative-fork/controller-f6fdb41c6acbc726e29a3104ff2ef720@sha256:5cd4e0548ad2ede279c776d7af5b3be25a525bdac78f10fa2f71d9af7a00ff1b",
+      "autoscaler": "localhost:5000/knative-fork/autoscaler-12c0fa24db31956a7cfa673210e4fa13@sha256:e8df38b91ac7130deddb460d9dab7919c2895d8a412e892d62eb927c9c11f437",
+      "activator": "localhost:5000/knative-fork/activator-ecd51ca5034883acbe737fde417a3d86@sha256:9951187fcf446ad259f70f4d00a413885663095c58da5ad42b003b8509384e3a",
+      "webhook": "localhost:5000/knative-fork/webhook-261c6506fca17bc41be50b3461f98f1c@sha256:28d6660e1bd3a2b0ac8b7b4b4eb94dce3ce3ef0fd9a5c2ca01007bda85b74bca",
+      "queue-proxy": "localhost:5000/knative-fork/queue-39be6f1d08a095bd076a71d288d295b6@sha256:939fc3986083289a45a044b6d6e91f1ac2bc092a7be5e7be7db01a4f61b09395"
+    },
+    "node": "wasabi-exp-vm",
+    "node_info": {
+      "architecture": "amd64",
+      "bootID": "26ebb0a5-4cec-4b96-b33d-f9588262ab15",
+      "containerRuntimeVersion": "containerd://1.7.29",
+      "kernelVersion": "7.0.0-1013-oracle",
+      "kubeProxyVersion": "v1.30.14",
+      "kubeletVersion": "v1.30.14",
+      "machineID": "6b78636625d5425f981998fba47d7e85",
+      "operatingSystem": "linux",
+      "osImage": "Ubuntu 24.04.5 LTS",
+      "systemUUID": "6b786366-25d5-425f-9819-98fba47d7e85"
+    },
+    "node_capacity": {
+      "cpu": "8",
+      "ephemeral-storage": "100476656Ki",
+      "hugepages-1Gi": "0",
+      "hugepages-2Mi": "0",
+      "memory": "32855680Ki",
+      "pods": "400"
+    },
+    "node_allocatable": {
+      "cpu": "6",
+      "ephemeral-storage": "100476656Ki",
+      "hugepages-1Gi": "0",
+      "hugepages-2Mi": "0",
+      "memory": "31807104Ki",
+      "pods": "400"
+    }
+  },
+  "module_sha256": {
+    "az000": "3f34962dff2b71361c223e320b1fcb99ecc07e4b2752ae9f287dd44fb382cb18",
+    "az001": "3f34962dff2b71361c223e320b1fcb99ecc07e4b2752ae9f287dd44fb382cb18",
+    "az002": "b8475d3ec58544e9a66155428168a209f266ed8f948ce5718ab7793025393ee2",
+    "az003": "3f34962dff2b71361c223e320b1fcb99ecc07e4b2752ae9f287dd44fb382cb18",
+    "az004": "3f34962dff2b71361c223e320b1fcb99ecc07e4b2752ae9f287dd44fb382cb18",
+    "az005": "3f34962dff2b71361c223e320b1fcb99ecc07e4b2752ae9f287dd44fb382cb18",
+    "az006": "3f34962dff2b71361c223e320b1fcb99ecc07e4b2752ae9f287dd44fb382cb18",
+    "az007": "b8475d3ec58544e9a66155428168a209f266ed8f948ce5718ab7793025393ee2",
+    "az008": "3f34962dff2b71361c223e320b1fcb99ecc07e4b2752ae9f287dd44fb382cb18",
+    "az009": "3f34962dff2b71361c223e320b1fcb99ecc07e4b2752ae9f287dd44fb382cb18",
+    "az010": "3f34962dff2b71361c223e320b1fcb99ecc07e4b2752ae9f287dd44fb382cb18",
+    "az011": "b8475d3ec58544e9a66155428168a209f266ed8f948ce5718ab7793025393ee2",
+    "az012": "3f34962dff2b71361c223e320b1fcb99ecc07e4b2752ae9f287dd44fb382cb18",
+    "az013": "3f34962dff2b71361c223e320b1fcb99ecc07e4b2752ae9f287dd44fb382cb18",
+    "az014": "3f34962dff2b71361c223e320b1fcb99ecc07e4b2752ae9f287dd44fb382cb18",
+    "az015": "3f34962dff2b71361c223e320b1fcb99ecc07e4b2752ae9f287dd44fb382cb18",
+    "az016": "b8475d3ec58544e9a66155428168a209f266ed8f948ce5718ab7793025393ee2",
+    "az017": "3f34962dff2b71361c223e320b1fcb99ecc07e4b2752ae9f287dd44fb382cb18",
+    "az018": "3f34962dff2b71361c223e320b1fcb99ecc07e4b2752ae9f287dd44fb382cb18",
+    "az019": "3f34962dff2b71361c223e320b1fcb99ecc07e4b2752ae9f287dd44fb382cb18"
+  },
+  "services": [
+    "f-shared"
+  ],
+  "group_spec": {
+    "group": "F",
+    "apps": [
+      {
+        "app_id": "az000",
+        "kind": "prime"
+      },
+      {
+        "app_id": "az001",
+        "kind": "prime"
+      },
+      {
+        "app_id": "az002",
+        "kind": "memory"
+      },
+      {
+        "app_id": "az003",
+        "kind": "prime"
+      },
+      {
+        "app_id": "az004",
+        "kind": "prime"
+      },
+      {
+        "app_id": "az005",
+        "kind": "prime"
+      },
+      {
+        "app_id": "az006",
+        "kind": "prime"
+      },
+      {
+        "app_id": "az007",
+        "kind": "memory"
+      },
+      {
+        "app_id": "az008",
+        "kind": "prime"
+      },
+      {
+        "app_id": "az009",
+        "kind": "prime"
+      },
+      {
+        "app_id": "az010",
+        "kind": "prime"
+      },
+      {
+        "app_id": "az011",
+        "kind": "memory"
+      },
+      {
+        "app_id": "az012",
+        "kind": "prime"
+      },
+      {
+        "app_id": "az013",
+        "kind": "prime"
+      },
+      {
+        "app_id": "az014",
+        "kind": "prime"
+      },
+      {
+        "app_id": "az015",
+        "kind": "prime"
+      },
+      {
+        "app_id": "az016",
+        "kind": "memory"
+      },
+      {
+        "app_id": "az017",
+        "kind": "prime"
+      },
+      {
+        "app_id": "az018",
+        "kind": "prime"
+      },
+      {
+        "app_id": "az019",
+        "kind": "prime"
+      }
+    ],
+    "resources": {
+      "cpu_request": "500m",
+      "cpu_limit": "2000m",
+      "mem_request": "1Gi",
+      "mem_limit": "2Gi"
+    },
+    "scaling": {
+      "min_scale": 0,
+      "max_scale": 8,
+      "initial_scale": 0,
+      "metric": "memory",
+      "target": null,
+      "target_utilization": 70,
+      "container_concurrency": 0,
+      "window": "60s",
+      "panic_window_pct": 10.0,
+      "panic_threshold_pct": 200.0,
+      "retention": "0s",
+      "target_burst_capacity": "200"
+    },
+    "superpod": {
+      "concurrent_resource_request": 1600,
+      "queue_depth_resource_units": 6400,
+      "resource_utilization_threshold": 10000
+    },
+    "wasmbox": {
+      "honor_resource_headers": true,
+      "per_request_cgroup": true,
+      "eager_free": true,
+      "log_level": "info",
+      "reporting_period_ms": 50,
+      "metrics_window": 5,
+      "memory_limit_mb": 650000
+    },
+    "run_label": "r01",
+    "extra_annotations": {
+      "queue.sidecar.serving.knative.dev/cpu-resource-request": "25m",
+      "queue.sidecar.serving.knative.dev/cpu-resource-limit": "100m",
+      "queue.sidecar.serving.knative.dev/memory-resource-request": "32Mi",
+      "queue.sidecar.serving.knative.dev/memory-resource-limit": "64Mi"
+    },
+    "shared_name": null
+  },
+  "routing": {
+    "az000": {
+      "service": "f-shared",
+      "path": "/az000.cwasm",
+      "host": "f-shared.wasabi-exp.wasabi.local"
+    },
+    "az001": {
+      "service": "f-shared",
+      "path": "/az001.cwasm",
+      "host": "f-shared.wasabi-exp.wasabi.local"
+    },
+    "az002": {
+      "service": "f-shared",
+      "path": "/az002.cwasm",
+      "host": "f-shared.wasabi-exp.wasabi.local"
+    },
+    "az003": {
+      "service": "f-shared",
+      "path": "/az003.cwasm",
+      "host": "f-shared.wasabi-exp.wasabi.local"
+    },
+    "az004": {
+      "service": "f-shared",
+      "path": "/az004.cwasm",
+      "host": "f-shared.wasabi-exp.wasabi.local"
+    },
+    "az005": {
+      "service": "f-shared",
+      "path": "/az005.cwasm",
+      "host": "f-shared.wasabi-exp.wasabi.local"
+    },
+    "az006": {
+      "service": "f-shared",
+      "path": "/az006.cwasm",
+      "host": "f-shared.wasabi-exp.wasabi.local"
+    },
+    "az007": {
+      "service": "f-shared",
+      "path": "/az007.cwasm",
+      "host": "f-shared.wasabi-exp.wasabi.local"
+    },
+    "az008": {
+      "service": "f-shared",
+      "path": "/az008.cwasm",
+      "host": "f-shared.wasabi-exp.wasabi.local"
+    },
+    "az009": {
+      "service": "f-shared",
+      "path": "/az009.cwasm",
+      "host": "f-shared.wasabi-exp.wasabi.local"
+    },
+    "az010": {
+      "service": "f-shared",
+      "path": "/az010.cwasm",
+      "host": "f-shared.wasabi-exp.wasabi.local"
+    },
+    "az011": {
+      "service": "f-shared",
+      "path": "/az011.cwasm",
+      "host": "f-shared.wasabi-exp.wasabi.local"
+    },
+    "az012": {
+      "service": "f-shared",
+      "path": "/az012.cwasm",
+      "host": "f-shared.wasabi-exp.wasabi.local"
+    },
+    "az013": {
+      "service": "f-shared",
+      "path": "/az013.cwasm",
+      "host": "f-shared.wasabi-exp.wasabi.local"
+    },
+    "az014": {
+      "service": "f-shared",
+      "path": "/az014.cwasm",
+      "host": "f-shared.wasabi-exp.wasabi.local"
+    },
+    "az015": {
+      "service": "f-shared",
+      "path": "/az015.cwasm",
+      "host": "f-shared.wasabi-exp.wasabi.local"
+    },
+    "az016": {
+      "service": "f-shared",
+      "path": "/az016.cwasm",
+      "host": "f-shared.wasabi-exp.wasabi.local"
+    },
+    "az017": {
+      "service": "f-shared",
+      "path": "/az017.cwasm",
+      "host": "f-shared.wasabi-exp.wasabi.local"
+    },
+    "az018": {
+      "service": "f-shared",
+      "path": "/az018.cwasm",
+      "host": "f-shared.wasabi-exp.wasabi.local"
+    },
+    "az019": {
+      "service": "f-shared",
+      "path": "/az019.cwasm",
+      "host": "f-shared.wasabi-exp.wasabi.local"
+    }
+  },
+  "trace": {
+    "file": "azure.csv",
+    "sha256": "7dc4b482feb3419eb5065be3369ac0cdc33650044f2df039b4ed3d4ea66c73d8"
+  },
+  "result": {
+    "loadgen": {
+      "t0_unix": 1796605353.1403563,
+      "offered": 2625,
+      "sent": 2625,
+      "dropped": 0,
+      "completed": 2625,
+      "failed_transport_or_timeout": 0,
+      "http_errors": 0,
+      "correct": 2625,
+      "conservation_ok": true,
+      "max_send_lag_ms": 3.544,
+      "client_nofile_soft": 1048576
+    }
+  },
+  "collector_samples": 709
+}

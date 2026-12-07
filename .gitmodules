@@ -1,0 +1,3 @@
+[submodule "upstream/wasabi"]
+	path = upstream/wasabi
+	url = https://github.com/ubc-cirrus-lab/wasabi.git

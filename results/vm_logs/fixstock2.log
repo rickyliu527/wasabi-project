@@ -1,0 +1,88 @@
++ make test
+.venv/bin/python -m pytest -q tests
+............................                                             [100%]
+28 passed in 11.29s
++ bash scripts/switch_knative.sh stock
+[2026-12-05T01:16:54+00:00] already stock
++ make smoke
+.venv/bin/python scripts/smoke.py
+PASS  cluster_and_flavor  {"flavor": "stock", "images": {"controller": "gcr.io/knative-releases/knative.dev/serving/cmd/controller@sha256:b2134eada0ef0105acb0d824f5a1803d25f0ec6079cb0dd2c2ad2296b4697d89", "autoscaler": "gcr.io
+PASS  two_modules_correct  {"n": 2, "errors": ["", ""], "http": [200, 200]}
+PASS  same_pod_serves_both  {"pods": ["dede62d4-625e-4baa-a3b7-e603e2b83fd6"]}
+PASS  pod_qos_burstable  {"qos": "Burstable"}
+PASS  threaded_cgroup_created  {"n_snapshots": 27, "example": [{"path": "/sys/fs/cgroup/kubepods.slice/kubepods-burstable.slice/kubepods-burstable-poddede62d4_625e_4baa_a3b7_e603e2b83fd6.slice/cri-containerd-c34c379d4e12767739b36a0
+PASS  cpu_max_from_header  {"seen": ["25000 100000"]}
+PASS  thread_assigned  {}
+PASS  quota_slows_execution  {"exec_ms_250m": 1326.0, "exec_ms_1000m": 350.0, "ratio": 3.79}
+PASS  wasm_memory_limit_traps  {"statuses": [500, 200], "errors": ["http_500:error while executing at wasm backtrace: 0: 0xcdb9 - memory-eedef96468c67bd1.was", ""], "restarts": [0, 0]}
+PASS  queue_proxy_metrics_listed  {"n": 8, "queue_like": []}
+PASS  group_N_correct  {"errors": ["", ""]}
+PASS  group_W_correct  {"errors": ["", ""]}
+PASS  group_W_one_module_only  {"status": [500]}
+PASS  collector_metrics_nonempty  {"samples": 117}
+
+SMOKE stock: PASS — evidence in /home/ubuntu/w/wasabi-project/results/raw/smoke/stock/20261205T011655
++ make exp05 'ARGS=--flavor stock'
+taskset -c 6-7 .venv/bin/python experiments/exp05_queuing/run.py --flavor stock
+[exp05_queuing] valid=5 invalid/failed=0 skipped(resume)=52
++ make exp02 'ARGS=--flavor stock --case sustainable__S --rerun'
+taskset -c 6-7 .venv/bin/python experiments/exp02_memory_density/run.py --flavor stock --case sustainable__S --rerun
+/home/ubuntu/w/wasabi-project/lib/wasabi_exp/stats.py:28: DtypeWarning: Columns (10) have mixed types. Specify dtype option on import or set low_memory=False.
+  df = pd.read_csv(path, na_values=["NA"], keep_default_na=True)
+/home/ubuntu/w/wasabi-project/lib/wasabi_exp/stats.py:28: DtypeWarning: Columns (10) have mixed types. Specify dtype option on import or set low_memory=False.
+  df = pd.read_csv(path, na_values=["NA"], keep_default_na=True)
+/home/ubuntu/w/wasabi-project/lib/wasabi_exp/stats.py:28: DtypeWarning: Columns (10) have mixed types. Specify dtype option on import or set low_memory=False.
+  df = pd.read_csv(path, na_values=["NA"], keep_default_na=True)
+/home/ubuntu/w/wasabi-project/lib/wasabi_exp/stats.py:28: DtypeWarning: Columns (10) have mixed types. Specify dtype option on import or set low_memory=False.
+  df = pd.read_csv(path, na_values=["NA"], keep_default_na=True)
+/home/ubuntu/w/wasabi-project/lib/wasabi_exp/stats.py:28: DtypeWarning: Columns (10) have mixed types. Specify dtype option on import or set low_memory=False.
+  df = pd.read_csv(path, na_values=["NA"], keep_default_na=True)
+/home/ubuntu/w/wasabi-project/lib/wasabi_exp/stats.py:28: DtypeWarning: Columns (10) have mixed types. Specify dtype option on import or set low_memory=False.
+  df = pd.read_csv(path, na_values=["NA"], keep_default_na=True)
+[exp02_memory_density] valid=3 invalid/failed=0 skipped(resume)=0
++ make exp08 'ARGS=--flavor stock --case N__correlated --rerun'
+.venv/bin/python experiments/exp08_correlation/make_traces.py
+uniform      requests=24000 agg_mean=40.0 agg_peak=40 sum_peaks=40 cv=0.000 pearson=nan
+independent  requests=24000 agg_mean=40.0 agg_peak=55 sum_peaks=160 cv=0.292 pearson=-0.004
+correlated   requests=24000 agg_mean=40.0 agg_peak=160 sum_peaks=160 cv=1.342 pearson=0.982
+azure        requests=2625 agg_mean=4.4 agg_peak=23 sum_peaks=60 cv=0.860 pearson=0.001
+taskset -c 6-7 .venv/bin/python experiments/exp08_correlation/run.py --flavor stock --case N__correlated --rerun
+[exp08_correlation] valid=3 invalid/failed=0 skipped(resume)=0
++ make exp08 'ARGS=--flavor stock --case S__correlated --rerun'
+.venv/bin/python experiments/exp08_correlation/make_traces.py
+uniform      requests=24000 agg_mean=40.0 agg_peak=40 sum_peaks=40 cv=0.000 pearson=nan
+independent  requests=24000 agg_mean=40.0 agg_peak=55 sum_peaks=160 cv=0.292 pearson=-0.004
+correlated   requests=24000 agg_mean=40.0 agg_peak=160 sum_peaks=160 cv=1.342 pearson=0.982
+azure        requests=2625 agg_mean=4.4 agg_peak=23 sum_peaks=60 cv=0.860 pearson=0.001
+taskset -c 6-7 .venv/bin/python experiments/exp08_correlation/run.py --flavor stock --case S__correlated --rerun
+[exp08_correlation] valid=3 invalid/failed=0 skipped(resume)=0
++ for r in rps0100 rps0200 rps0500
++ make exp03 'ARGS=--flavor stock --case rps0100 --rerun'
+taskset -c 6-7 .venv/bin/python experiments/exp03_throughput/run.py --flavor stock --case rps0100 --rerun
+[exp03_throughput] valid=18 invalid/failed=0 skipped(resume)=0
++ for r in rps0100 rps0200 rps0500
++ make exp03 'ARGS=--flavor stock --case rps0200 --rerun'
+taskset -c 6-7 .venv/bin/python experiments/exp03_throughput/run.py --flavor stock --case rps0200 --rerun
+[kube] experiment pods still present after 300s: ['w-app004-00001-deployment-6b64b5c895-qqj6m', 'w-app008-00001-deployment-64d85954c9-2cvh5'] — run `make clean-ns`
+[kube] experiment pods still present after 300s: ['w-app004-00001-deployment-695d649d55-gx2c4'] — run `make clean-ns`
+[kube] experiment pods still present after 300s: ['w-app008-00001-deployment-7788cf5b8f-lfxf8'] — run `make clean-ns`
+[exp03_throughput] valid=18 invalid/failed=0 skipped(resume)=0
++ for r in rps0100 rps0200 rps0500
++ make exp03 'ARGS=--flavor stock --case rps0500 --rerun'
+taskset -c 6-7 .venv/bin/python experiments/exp03_throughput/run.py --flavor stock --case rps0500 --rerun
+[kube] experiment pods still present after 300s: ['w-app002-00001-deployment-6bdb6f87cf-m98qt', 'w-app004-00001-deployment-6584cb8bfb-279qd'] — run `make clean-ns`
+[kube] experiment pods still present after 300s: ['w-app001-00001-deployment-5fbd9b5858-89f7q'] — run `make clean-ns`
+[kube] experiment pods still present after 300s: ['w-app004-00001-deployment-756886c7cf-lwj65'] — run `make clean-ns`
+[exp03_throughput] valid=18 invalid/failed=0 skipped(resume)=0
++ python3 /tmp/scan.py
+---- per experiment
+exp01_cold_start       runs_hit=0 connerr=0 total_reqs=2864
+exp02_memory_density   runs_hit=0 connerr=0 total_reqs=1186889
+exp03_throughput       runs_hit=0 connerr=0 total_reqs=2322000
+exp04_autoscaling      runs_hit=0 connerr=0 total_reqs=869400
+exp05_queuing          runs_hit=0 connerr=0 total_reqs=75669
+exp07_isolation        runs_hit=0 connerr=0 total_reqs=122854
+exp08_correlation      runs_hit=0 connerr=0 total_reqs=671625
+++ date -u
++ echo 'fixstock2 done Sat Dec  5 09:37:50 UTC 2026'
+fixstock2 done Sat Dec  5 09:37:50 UTC 2026
